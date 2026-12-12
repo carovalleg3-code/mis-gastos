@@ -947,6 +947,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p class="ayuda" id="det-foto-ayuda" aria-live="polite"></p>
     </div>
 
+    <button type="button" class="boton peligro" id="btn-det-eliminar">Eliminar este gasto</button>
+
     <div class="det-acciones">
       <button type="button" class="boton secundario" id="btn-det-editar">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>
@@ -1617,6 +1619,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     soltarFotoDetalle();
     detalle.id = mov.id;
     $('det-titulo').textContent = `Detalle del ${nombre}`;
+    $('btn-det-eliminar').textContent = `Eliminar este ${nombre}`;
     $('det-aviso').hidden = !aviso;
     $('det-aviso-texto').textContent = aviso || '';
     $('det-cabeza').replaceChildren(
@@ -1770,24 +1773,38 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     }
   });
 
-  $('btn-eliminar').addEventListener('click', async () => {
-    const mov = estado.movimientos.find((m) => m.id === formulario.id);
-    if (!mov) return;
+  // Pregunta antes de borrar. Devuelve true si se eliminó.
+  async function eliminarMovimiento(mov) {
+    if (!mov) return false;
     const nombre = mov.tipo === 'ingreso' ? 'ingreso' : 'gasto';
     const si = await confirmar(`¿Eliminar este ${nombre}?`, `${mov.concepto || categoriaDe(mov).nombre} · ${dinero(mov.monto)}. También se borra su foto. No se puede deshacer.`, 'Eliminar');
-    if (!si) return;
+    if (!si) return false;
     try {
       await transaccion(['movimientos', 'fotos'], 'readwrite', (t) => {
         t.objectStore('movimientos').delete(mov.id);
         if (mov.fotoId) t.objectStore('fotos').delete(mov.fotoId);
       });
       estado.movimientos = estado.movimientos.filter((m) => m.id !== mov.id);
-      cerrarMovimiento();
-      pintar();
-      avisar(`${mayuscula(nombre)} eliminado`);
+      return true;
     } catch (e) {
       avisar('No se pudo eliminar. Inténtalo de nuevo.');
+      return false;
     }
+  }
+  const avisarEliminado = (mov) => avisar(`${mov.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'} eliminado`);
+  $('btn-eliminar').addEventListener('click', async () => {
+    const mov = estado.movimientos.find((m) => m.id === formulario.id);
+    if (!(await eliminarMovimiento(mov))) return;
+    cerrarMovimiento();
+    pintar();
+    avisarEliminado(mov);
+  });
+  $('btn-det-eliminar').addEventListener('click', async () => {
+    const mov = estado.movimientos.find((m) => m.id === detalle.id);
+    if (!(await eliminarMovimiento(mov))) return;
+    cerrarDetalle();
+    pintar();
+    avisarEliminado(mov);
   });
 
   // ---------- Compartir ----------
