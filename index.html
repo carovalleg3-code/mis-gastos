@@ -646,9 +646,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin: 0 -18px;
-  padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+  /* Mientras flota abajo, deja libre la franja del borde inferior del iPhone. */
+  padding: 14px 18px max(10px, env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--panel) 30%);
 }
+/* Eliminar va debajo de Editar y Compartir: aparece al llegar al final. */
+#btn-det-eliminar { position: relative; margin: calc(-10px - max(10px, env(safe-area-inset-bottom))) 0 calc(14px + env(safe-area-inset-bottom)); }
 .det-acciones .boton { font-size: var(--t-base); padding: 12px 10px; }
 
 .bloque { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
@@ -947,8 +950,6 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p class="ayuda" id="det-foto-ayuda" aria-live="polite"></p>
     </div>
 
-    <button type="button" class="boton peligro" id="btn-det-eliminar">Eliminar este gasto</button>
-
     <div class="det-acciones">
       <button type="button" class="boton secundario" id="btn-det-editar">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>
@@ -959,6 +960,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         Compartir
       </button>
     </div>
+    <button type="button" class="boton peligro" id="btn-det-eliminar">Eliminar este gasto</button>
   </div>
 </section>
 
