@@ -1,10 +1,11 @@
 // Guarda la app en el teléfono para que abra sin internet.
 // Con conexión siempre se usa la versión más nueva; sin conexión, la guardada.
-const CACHE = 'mis-gastos-v1';
+const CACHE = 'mis-gastos-v2';
 const ARCHIVOS = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'emojis.json',
   'fonts/manrope.woff2',
   'icons/icon-180.png',
   'icons/icon-192.png',

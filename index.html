@@ -613,6 +613,44 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 .foto-acciones .boton { min-height: 52px; padding: 8px 6px; font-size: var(--t-chico); border-radius: 16px; cursor: pointer; }
 .acciones-finales { display: flex; flex-direction: column; gap: 10px; }
 
+/* ---------- Detalle de un gasto o ingreso (solo lectura) ---------- */
+#det-titulo:focus { outline: none; }
+.det-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--acento-tenue);
+  color: var(--tinta);
+  font-weight: 800;
+}
+.det-aviso svg { width: 22px; height: 22px; flex: none; stroke-width: 2.6; color: var(--bien); }
+.det-cabeza { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 20px; text-align: center; }
+.det-cabeza .ico { margin-bottom: 6px; }
+.det-tipo { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); }
+.det-monto { font-weight: 800; font-size: 40px; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.det-monto.ingreso { color: var(--bien); }
+.det-datos { margin: 0; padding: 6px 20px; }
+.det-datos > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 14px 0; }
+.det-datos > div + div { border-top: 1px solid var(--linea); }
+.det-datos dt { font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
+.det-datos dd { margin: 0; font-weight: 800; text-align: right; overflow-wrap: anywhere; text-wrap: balance; }
+.det-datos dd.sin-dato { font-weight: 600; color: var(--tinta-suave); }
+#hoja-detalle .hoja-dentro { padding-bottom: 0; }
+.det-acciones {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 -18px;
+  padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--panel) 30%);
+}
+.det-acciones .boton { font-size: var(--t-base); padding: 12px 10px; }
+
 .bloque { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .bloque h3 { font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; }
 .bloque p { color: var(--tinta-suave); }
@@ -670,20 +708,77 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 .dialogo .boton { font-size: var(--t-base); }
 .dialogo .boton.secundario, .dialogo .entrada { background: var(--panel); border-color: var(--panel); box-shadow: none; }
 .dialogo .entrada:focus { border-color: var(--acento); }
-.iconos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.iconos span {
+
+/* ---------- Nueva categoría: nombre + selector de emojis ---------- */
+.hoja-cat { z-index: 30; }
+.hoja-cat .hoja-dentro { gap: 20px; padding-bottom: 0; }
+.hoja-cat .ayuda:empty { display: none; }
+#campo-emoji { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+.cat-nombre-fila { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.buscador { position: relative; }
+.buscador svg { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--tinta-suave); pointer-events: none; }
+.buscador input {
+  width: 100%;
+  min-height: var(--alto-boton);
+  padding: 10px 18px 10px 50px;
+  border: 2px solid var(--tarjeta);
+  border-radius: 20px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  font-weight: 700;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.buscador input:focus { outline: none; border-color: var(--acento); }
+.buscador input::placeholder { color: var(--tinta-suave); font-weight: 600; opacity: 1; }
+.emoji-grupos {
+  display: flex;
+  gap: 8px;
+  margin: 0 -18px;
+  padding: 2px 18px 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.emoji-grupos::-webkit-scrollbar { display: none; }
+.emoji-grupos button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  font-size: 24px;
+  line-height: 1;
+}
+.emoji-grupos button[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-tenue); }
+.emoji-titulo { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); padding: 0 4px; }
+.emoji-rejilla { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.emoji-rejilla button {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
   min-height: 46px;
+  padding: 0;
   border: 2px solid transparent;
   border-radius: 14px;
-  background: var(--panel);
-  font-size: 24px;
+  background: var(--tarjeta);
+  font-size: 28px;
   line-height: 1;
 }
-.iconos input:checked + span { border-color: var(--acento); background: var(--acento-tenue); }
-.iconos input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+.emoji-rejilla button[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-tenue); }
+.emoji-vacio { grid-column: 1 / -1; padding: 22px 8px; text-align: center; font-weight: 600; color: var(--tinta-suave); }
+.cat-pie {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -18px;
+  padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--panel) 30%);
+}
+.cat-pie .cat-vista { font-size: 24px; line-height: 1; }
 .toast {
   position: fixed;
   left: 50%;
@@ -810,11 +905,6 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         <button type="button" class="foto-mini" id="btn-foto-ver" aria-label="Ver el respaldo en grande">
           <img id="foto-img" alt="Foto del respaldo de pago">
         </button>
-        <button type="button" class="boton" id="btn-foto-enviar">
-          <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>
-          Enviar respaldo
-        </button>
-        <p class="ayuda">Se abre el menú del teléfono para enviarlo por WhatsApp, correo o Mensajes.</p>
         <div class="foto-acciones">
           <button type="button" class="boton secundario" id="btn-foto-ver2">Ver grande</button>
           <label class="boton secundario" for="f-foto">Cambiar</label>
@@ -829,6 +919,45 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <button type="button" class="boton peligro" id="btn-eliminar" hidden>Eliminar</button>
     </div>
   </form>
+</section>
+
+<!-- Hoja: detalle de un gasto o ingreso (solo lectura) -->
+<section class="hoja" id="hoja-detalle" role="dialog" aria-modal="true" aria-labelledby="det-titulo" hidden>
+  <div class="hoja-dentro">
+    <div class="hoja-cabecera">
+      <h2 id="det-titulo" tabindex="-1">Detalle del gasto</h2>
+      <button type="button" class="redondo" id="btn-det-cerrar" aria-label="Cerrar el detalle">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <p class="det-aviso" id="det-aviso" role="status" hidden>
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
+      <span id="det-aviso-texto"></span>
+    </p>
+
+    <div class="tarjeta det-cabeza" id="det-cabeza"></div>
+    <dl class="tarjeta det-datos" id="det-datos"></dl>
+
+    <div class="campo">
+      <span class="rotulo">Respaldo de pago</span>
+      <button type="button" class="foto-mini" id="btn-det-foto" aria-label="Ver el respaldo en grande" hidden>
+        <img id="det-foto-img" alt="Foto del respaldo de pago">
+      </button>
+      <p class="ayuda" id="det-foto-ayuda" aria-live="polite"></p>
+    </div>
+
+    <div class="det-acciones">
+      <button type="button" class="boton secundario" id="btn-det-editar">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>
+        Editar
+      </button>
+      <button type="button" class="boton" id="btn-det-compartir">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4"/><path d="M6 11.500v8h12v-8"/></svg>
+        Compartir
+      </button>
+    </div>
+  </div>
 </section>
 
 <!-- Hoja: ajustes -->
@@ -864,30 +993,46 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Respaldo de pago" hidden>
   <div class="visor-barra">
     <button type="button" id="btn-visor-cerrar">Cerrar</button>
-    <button type="button" id="btn-visor-enviar">Enviar</button>
+    <button type="button" id="btn-visor-enviar">Compartir</button>
   </div>
   <div class="visor-lienzo"><img id="visor-img" alt="Respaldo de pago en grande"></div>
 </div>
 
 <!-- Nueva categoría -->
-<div class="velo" id="velo-cat" hidden>
-  <form class="dialogo" id="form-cat" role="dialog" aria-modal="true" aria-labelledby="cat-titulo" novalidate autocomplete="off">
-    <h2 id="cat-titulo">Nueva categoría</h2>
+<section class="hoja hoja-cat" id="velo-cat" role="dialog" aria-modal="true" aria-labelledby="cat-titulo" hidden>
+  <form class="hoja-dentro" id="form-cat" novalidate autocomplete="off">
+    <div class="hoja-cabecera">
+      <h2 id="cat-titulo">Nueva categoría</h2>
+      <button type="button" class="redondo" id="cat-cancelar" aria-label="Cancelar y cerrar">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
     <div class="campo">
       <label for="cat-nombre">Nombre</label>
-      <input class="entrada" id="cat-nombre" type="text" maxlength="24" autocapitalize="sentences" placeholder="Ej.: Mascotas" aria-describedby="cat-ayuda" enterkeyhint="done">
+      <div class="cat-nombre-fila">
+        <span class="ico cat-vista" aria-hidden="true"></span>
+        <input class="entrada" id="cat-nombre" type="text" maxlength="24" autocapitalize="sentences" placeholder="Ej.: Mascotas" aria-describedby="cat-ayuda" enterkeyhint="done">
+      </div>
       <p class="ayuda" id="cat-ayuda" aria-live="polite"></p>
     </div>
-    <div class="campo" role="radiogroup" aria-labelledby="cat-icono-rotulo">
-      <span class="rotulo" id="cat-icono-rotulo">Elige un dibujo</span>
-      <div class="iconos" id="cat-iconos"></div>
+
+    <div class="campo" id="campo-emoji">
+      <label for="emoji-buscar">Elige un emoji</label>
+      <div class="buscador">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>
+        <input id="emoji-buscar" type="search" placeholder="Buscar: perro, carro, luz…" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-controls="emoji-rejilla">
+      </div>
+      <div class="emoji-grupos" id="emoji-grupos" role="group" aria-label="Grupos de emojis"></div>
+      <p class="emoji-titulo" id="emoji-titulo" role="status"></p>
+      <div class="emoji-rejilla" id="emoji-rejilla" role="group" aria-labelledby="emoji-titulo"></div>
     </div>
-    <div class="dialogo-botones">
-      <button type="button" class="boton secundario" id="cat-cancelar">Cancelar</button>
-      <button type="submit" class="boton">Crear</button>
+
+    <div class="cat-pie">
+      <button type="submit" class="boton"><span class="cat-vista" aria-hidden="true"></span>Crear categoría</button>
     </div>
   </form>
-</div>
+</section>
 
 <!-- Confirmación -->
 <div class="velo" id="confirmar" hidden>
@@ -949,6 +1094,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     return `${d.getFullYear()}-${dos(d.getMonth() + 1)}`;
   };
   const fechaLarga = (fechaISO) => { const f = fechaLocal(fechaISO); return `${fmtDiaSemana.format(f)} ${f.getDate()} de ${fmtMes.format(f)}`; };
+  const fechaCompleta = (fechaISO) => `${mayuscula(fechaLarga(fechaISO))} de ${fechaISO.slice(0, 4)}`;
 
   // ---------- Dinero: pesos colombianos, sin centavos, miles con punto ----------
   const miles = (n) => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -1100,7 +1246,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         m.fotoId ? crear('span', { class: 'pastilla' }, [dibujoDeLineas(ICONO_CLIP), 'Con respaldo']) : null,
       ]),
     ]);
-    fila.addEventListener('click', () => abrirMovimiento(m));
+    fila.addEventListener('click', () => abrirDetalle(m));
     return fila;
   }
 
@@ -1442,8 +1588,78 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     formulario.blob = null;
   }
 
+  // Al cancelar una edición se vuelve al detalle; al cancelar uno nuevo, a la lista.
+  function cancelarMovimiento() {
+    const mov = formulario.id ? estado.movimientos.find((m) => m.id === formulario.id) : null;
+    cerrarMovimiento();
+    if (mov) abrirDetalle(mov);
+  }
+
   $('btn-agregar').addEventListener('click', () => abrirMovimiento(null));
-  $('btn-cancelar').addEventListener('click', cerrarMovimiento);
+  $('btn-cancelar').addEventListener('click', cancelarMovimiento);
+
+  // ---------- Detalle (solo lectura): ver todo, editar o compartir ----------
+  const detalle = { id: null, blob: null, url: null };
+  function soltarFotoDetalle() {
+    if (detalle.url) { URL.revokeObjectURL(detalle.url); detalle.url = null; }
+    detalle.blob = null;
+    $('det-foto-img').removeAttribute('src');
+    $('btn-det-foto').hidden = true;
+  }
+  const datoDetalle = (rotulo, valor, vacio) => crear('div', null, [
+    crear('dt', { text: rotulo }),
+    crear('dd', { class: vacio ? 'sin-dato' : null, text: valor }),
+  ]);
+  async function abrirDetalle(mov, aviso) {
+    const c = categoriaDe(mov);
+    const esIngreso = mov.tipo === 'ingreso';
+    const nombre = esIngreso ? 'ingreso' : 'gasto';
+    soltarFotoDetalle();
+    detalle.id = mov.id;
+    $('det-titulo').textContent = `Detalle del ${nombre}`;
+    $('det-aviso').hidden = !aviso;
+    $('det-aviso-texto').textContent = aviso || '';
+    $('det-cabeza').replaceChildren(
+      circulo(c),
+      crear('span', { class: 'det-tipo', text: esIngreso ? 'Ingreso' : 'Gasto' }),
+      crear('strong', { class: `det-monto${esIngreso ? ' ingreso' : ''}`, text: dinero(mov.monto) }),
+    );
+    $('det-datos').replaceChildren(
+      datoDetalle(esIngreso ? 'De dónde vino' : 'En qué se gastó', mov.concepto || 'Sin descripción', !mov.concepto),
+      datoDetalle('Categoría', c.nombre),
+      datoDetalle('Fecha', fechaCompleta(mov.fecha)),
+    );
+    const ayuda = $('det-foto-ayuda');
+    ayuda.classList.remove('error');
+    ayuda.textContent = mov.fotoId ? 'Abriendo la foto…' : `Este ${nombre} no tiene respaldo de pago.`;
+    abrirHoja($('hoja-detalle'));
+    $('det-titulo').focus();
+
+    if (!mov.fotoId) return;
+    try {
+      const foto = await leerUno('fotos', mov.fotoId);
+      if (detalle.id !== mov.id || $('hoja-detalle').hidden) return;
+      if (!foto) { ayuda.textContent = 'No se encontró la foto guardada.'; return; }
+      detalle.blob = new Blob([foto.datos], { type: foto.tipo || 'image/jpeg' });
+      detalle.url = URL.createObjectURL(detalle.blob);
+      $('det-foto-img').src = detalle.url;
+      $('btn-det-foto').hidden = false;
+      ayuda.textContent = 'Toca la foto para verla en grande.';
+    } catch (e) {
+      ayuda.textContent = 'No se pudo abrir la foto guardada.';
+    }
+  }
+  function cerrarDetalle() {
+    cerrarHoja($('hoja-detalle'));
+    soltarFotoDetalle();
+    detalle.id = null;
+  }
+  $('btn-det-cerrar').addEventListener('click', cerrarDetalle);
+  $('btn-det-editar').addEventListener('click', () => {
+    const mov = estado.movimientos.find((m) => m.id === detalle.id);
+    cerrarDetalle();
+    if (mov) abrirMovimiento(mov);
+  });
 
   // Reduce la foto para que ocupe poco espacio y se siga leyendo bien.
   function reducirFoto(archivo) {
@@ -1544,7 +1760,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       estado.pestana = 'todos';
       cerrarMovimiento();
       pintar();
-      avisar(anterior ? 'Cambios guardados' : (mov.tipo === 'ingreso' ? 'Ingreso guardado' : 'Gasto guardado'));
+      abrirDetalle(mov, anterior ? 'Cambios guardados' : (mov.tipo === 'ingreso' ? 'Ingreso guardado' : 'Gasto guardado'));
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (e) {
       formulario.guardando = false;
@@ -1574,7 +1790,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     }
   });
 
-  // ---------- Enviar el respaldo (WhatsApp, correo, Mensajes…) ----------
+  // ---------- Compartir ----------
   const puedeCompartirArchivos = (archivo) => {
     try { return !!(navigator.canShare && navigator.canShare({ files: [archivo] })); } catch (e) { return false; }
   };
@@ -1586,54 +1802,237 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     enlace.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
-  async function enviarRespaldo() {
-    const blob = formulario.blob;
-    if (!blob) return;
-    const fecha = $('f-fecha').value || hoyISO();
-    const archivo = new File([blob], `respaldo-${fecha}.jpg`, { type: blob.type || 'image/jpeg' });
-    const monto = leerMonto($('f-monto').value);
+  // Comparte el detalle (y la foto del respaldo, si la hay) por WhatsApp, correo, Mensajes…
+  // Solo se ofrece en la pantalla de detalle, nunca mientras se crea o se edita.
+  async function compartirDetalle() {
+    const mov = estado.movimientos.find((m) => m.id === detalle.id);
+    if (!mov) return;
+    const c = categoriaDe(mov);
+    const esIngreso = mov.tipo === 'ingreso';
     const texto = [
-      formulario.tipo === 'ingreso' ? 'Respaldo de ingreso' : 'Respaldo de pago',
-      $('f-concepto').value.trim(),
-      monto > 0 ? dinero(monto) : '',
-      fechaLarga(fecha),
-    ].filter(Boolean).join(' · ');
-    if (puedeCompartirArchivos(archivo)) {
-      try { await navigator.share({ files: [archivo], text: texto }); return; }
+      `${esIngreso ? 'Ingreso' : 'Gasto'}: ${mov.concepto || c.nombre}`,
+      `Valor: ${dinero(mov.monto)}`,
+      `Categoría: ${c.nombre}`,
+      `Fecha: ${fechaCompleta(mov.fecha)}`,
+      detalle.blob ? 'Va adjunta la foto del respaldo de pago.' : '',
+    ].filter(Boolean).join('\n');
+    const archivo = detalle.blob
+      ? new File([detalle.blob], `respaldo-${mov.fecha}.jpg`, { type: detalle.blob.type || 'image/jpeg' })
+      : null;
+    if (navigator.share) {
+      const envio = archivo && puedeCompartirArchivos(archivo) ? { files: [archivo], text: texto } : { text: texto };
+      try { await navigator.share(envio); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    descargar(archivo);
-    avisar('Se descargó la foto. Adjúntala en WhatsApp o en tu correo.');
+    // Sin menú para compartir (por ejemplo, en un computador): se copia el texto y se descarga la foto.
+    let copiado = false;
+    try { await navigator.clipboard.writeText(texto); copiado = true; } catch (e) { /* sin permiso para copiar */ }
+    if (archivo) descargar(archivo);
+    if (copiado) avisar(archivo ? 'Se copió el detalle y se descargó la foto. Pégalo en WhatsApp o en tu correo.' : 'Se copió el detalle. Pégalo en WhatsApp o en tu correo.');
+    else avisar(archivo ? 'Se descargó la foto del respaldo. Adjúntala en WhatsApp o en tu correo.' : 'Este navegador no deja compartir. Ábrelo en el teléfono.');
   }
-  $('btn-foto-enviar').addEventListener('click', enviarRespaldo);
-  $('btn-visor-enviar').addEventListener('click', enviarRespaldo);
+  $('btn-det-compartir').addEventListener('click', compartirDetalle);
+  $('btn-visor-enviar').addEventListener('click', compartirDetalle);
 
   // ---------- Visor de la foto ----------
-  function abrirVisor() {
-    if (!formulario.blob || !formulario.url) return;
-    $('visor-img').src = formulario.url;
-    $('hoja-mov').inert = true;
+  let visorDesde = null; // 'detalle' o 'formulario'
+  function abrirVisor(desde) {
+    const url = desde === 'detalle' ? detalle.url : formulario.url;
+    if (!url) return;
+    visorDesde = desde;
+    $('visor-img').src = url;
+    $(desde === 'detalle' ? 'hoja-detalle' : 'hoja-mov').inert = true;
+    $('btn-visor-enviar').hidden = desde !== 'detalle';
     $('visor').hidden = false;
     $('btn-visor-cerrar').focus();
   }
   function cerrarVisor() {
     $('visor').hidden = true;
+    $('hoja-detalle').inert = false;
     $('hoja-mov').inert = false;
     $('visor-img').removeAttribute('src');
-    $('btn-foto-ver2').focus();
+    $(visorDesde === 'detalle' ? 'btn-det-foto' : 'btn-foto-ver2').focus();
+    visorDesde = null;
   }
-  $('btn-foto-ver').addEventListener('click', abrirVisor);
-  $('btn-foto-ver2').addEventListener('click', abrirVisor);
+  $('btn-foto-ver').addEventListener('click', () => abrirVisor('formulario'));
+  $('btn-foto-ver2').addEventListener('click', () => abrirVisor('formulario'));
+  $('btn-det-foto').addEventListener('click', () => abrirVisor('detalle'));
   $('btn-visor-cerrar').addEventListener('click', cerrarVisor);
 
   // ---------- Categorías propias ----------
-  const iconos = $('cat-iconos');
-  DIBUJOS.forEach((d, i) => {
-    iconos.append(crear('label', null, [
-      crear('input', { type: 'radio', name: 'cat-dibujo', value: d, id: `cat-dibujo-${i}`, class: 'vh', 'aria-label': `Dibujo ${d}` }),
-      crear('span', { 'aria-hidden': 'true', text: d }),
-    ]));
+  // Selector de emojis: todos los del teléfono, por grupos y con buscador.
+  // La lista completa (nombres en español) viene en emojis.json y se carga la primera vez.
+  const GRUPOS_EMOJI = [
+    { id: 'sugeridos', dibujo: '⭐', nombre: 'Sugeridos' },
+    { id: 0, dibujo: '😀', nombre: 'Caras y emociones' },
+    { id: 1, dibujo: '👋', nombre: 'Personas' },
+    { id: 2, dibujo: '🐶', nombre: 'Animales y naturaleza' },
+    { id: 3, dibujo: '🍎', nombre: 'Comida y bebida' },
+    { id: 4, dibujo: '🚗', nombre: 'Viajes y lugares' },
+    { id: 5, dibujo: '⚽', nombre: 'Actividades' },
+    { id: 6, dibujo: '💡', nombre: 'Objetos' },
+    { id: 7, dibujo: '❤️', nombre: 'Símbolos' },
+    { id: 8, dibujo: '🏳️', nombre: 'Banderas' },
+  ];
+  const selector = { grupo: 'sugeridos', elegido: DIBUJOS[0], tono: '5', datos: null, cargando: null, fallo: false };
+  const sinTildes = (texto) => String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  // ¿El teléfono sabe dibujar este emoji? Un emoji de verdad sale igual con tinta
+  // negra o blanca (trae sus colores) y ocupa lo mismo que uno conocido.
+  const probarEmoji = (() => {
+    let ctx = null;
+    let anchoBase = 0;
+    const LADO = 24;
+    const pintado = (emoji, color) => {
+      ctx.clearRect(0, 0, LADO * 2, LADO);
+      ctx.fillStyle = color;
+      ctx.fillText(emoji, 0, LADO / 2);
+      return ctx.getImageData(0, 0, LADO * 2, LADO).data;
+    };
+    const seVe = (emoji) => {
+      const a = pintado(emoji, '#000');
+      let hayAlgo = false;
+      for (let i = 3; i < a.length; i += 4) if (a[i]) { hayAlgo = true; break; }
+      if (!hayAlgo) return false;
+      const copia = Uint8ClampedArray.from(a);
+      const b = pintado(emoji, '#fff');
+      for (let i = 0; i < b.length; i++) if (copia[i] !== b[i]) return false;
+      return ctx.measureText(emoji).width <= anchoBase * 1.3;
+    };
+    return (emoji) => {
+      if (ctx === null) {
+        ctx = false;
+        try {
+          const lienzo = document.createElement('canvas');
+          lienzo.width = LADO * 2;
+          lienzo.height = LADO;
+          const c = lienzo.getContext('2d', { willReadFrequently: true });
+          c.font = `${LADO - 6}px sans-serif`;
+          c.textBaseline = 'middle';
+          ctx = c;
+          anchoBase = c.measureText('😀').width;
+          if (!seVe('😀')) ctx = false; // si ni el más común pasa la prueba, la prueba no sirve aquí
+        } catch (e) { ctx = false; }
+      }
+      if (!ctx) return true;
+      try { return seVe(emoji); } catch (e) { return true; }
+    };
+  })();
+
+  function cargarEmojis() {
+    if (selector.datos) return Promise.resolve();
+    if (!selector.cargando) {
+      selector.fallo = false;
+      selector.cargando = fetch('emojis.json')
+        .then((r) => { if (!r.ok) throw new Error('sin lista'); return r.json(); })
+        .then((lista) => {
+          selector.datos = lista.grupos.map((grupo) => grupo
+            .map((linea) => {
+              const [emoji, nombre, palabras, version] = linea.split('\t');
+              return { emoji, nombre, version: Number(version), nombreBusca: sinTildes(nombre), palabrasBusca: sinTildes(palabras).split(', ') };
+            })
+            // Los más viejos los tiene cualquier iPhone; los recientes se prueban uno por uno.
+            .filter((e) => e.version < 13 || probarEmoji(e.emoji)));
+        })
+        .catch(() => { selector.fallo = true; })
+        .finally(() => { selector.cargando = null; });
+    }
+    return selector.cargando;
+  }
+  const nombreDeEmoji = (emoji) => {
+    if (!selector.datos) return null;
+    for (const grupo of selector.datos) { const e = grupo.find((x) => x.emoji === emoji); if (e) return e.nombre; }
+    return null;
+  };
+  function buscarEmojis(consulta) {
+    const partes = sinTildes(consulta).split(/\s+/).filter(Boolean);
+    const encontrados = [];
+    for (const grupo of selector.datos) {
+      for (const e of grupo) {
+        const todo = `${e.nombreBusca} ${e.palabrasBusca.join(' ')}`;
+        if (!partes.every((p) => todo.includes(p))) continue;
+        // Primero los que se llaman así, luego los que tienen esa palabra exacta, luego el resto.
+        const entera = partes.join(' ');
+        const orden = e.nombreBusca.startsWith(entera) ? 0
+          : (e.palabrasBusca.includes(entera) ? 1
+            : (partes.every((p) => e.nombreBusca.includes(p)) ? 2 : 3));
+        encontrados.push({ e, orden });
+      }
+    }
+    return encontrados.sort((a, b) => a.orden - b.orden).map((x) => x.e);
+  }
+  function pintarVistaCategoria() {
+    document.querySelectorAll('.cat-vista').forEach((v) => {
+      v.textContent = selector.elegido;
+      if (v.classList.contains('ico')) v.className = `ico cat-vista t-${selector.tono}`;
+    });
+  }
+  function elegirEmoji(emoji) {
+    selector.elegido = emoji;
+    pintarVistaCategoria();
+    $('emoji-rejilla').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.emoji === emoji)));
+  }
+  function pintarEmojis() {
+    const consulta = $('emoji-buscar').value.trim();
+    const rejilla = $('emoji-rejilla');
+    const titulo = $('emoji-titulo');
+    $('emoji-grupos').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(!consulta && b.dataset.grupo === String(selector.grupo))));
+    let lista = [];
+    let vacio = '';
+    if (consulta) {
+      if (selector.datos) {
+        lista = buscarEmojis(consulta);
+        titulo.textContent = lista.length ? `${plural(lista.length, 'emoji', 'emojis')} para «${consulta}»` : 'Sin resultados';
+        vacio = `No hay emojis para «${consulta}». Prueba con otra palabra, por ejemplo «casa» o «comida».`;
+      } else {
+        titulo.textContent = selector.fallo ? 'Buscador sin conexión' : 'Buscando…';
+        vacio = selector.fallo ? 'No se pudo cargar la lista de emojis. Revisa el internet y vuelve a intentarlo.' : 'Cargando los emojis…';
+      }
+    } else if (selector.grupo === 'sugeridos') {
+      titulo.textContent = 'Sugeridos';
+      lista = DIBUJOS.map((emoji) => ({ emoji, nombre: nombreDeEmoji(emoji) || `Emoji ${emoji}` }));
+    } else {
+      titulo.textContent = GRUPOS_EMOJI.find((g) => g.id === selector.grupo).nombre;
+      if (selector.datos) lista = selector.datos[selector.grupo];
+      vacio = selector.fallo ? 'No se pudo cargar la lista de emojis. Revisa el internet y vuelve a intentarlo.' : 'Cargando los emojis…';
+    }
+    const trozo = document.createDocumentFragment();
+    for (const e of lista) {
+      trozo.append(crear('button', { type: 'button', 'data-emoji': e.emoji, 'aria-label': e.nombre, title: e.nombre, 'aria-pressed': String(e.emoji === selector.elegido), text: e.emoji }));
+    }
+    if (!lista.length) trozo.append(crear('p', { class: 'emoji-vacio', text: vacio }));
+    rejilla.replaceChildren(trozo);
+  }
+  GRUPOS_EMOJI.forEach((g) => {
+    const boton = crear('button', { type: 'button', 'data-grupo': String(g.id), 'aria-label': g.nombre, title: g.nombre, 'aria-pressed': 'false', text: g.dibujo });
+    boton.addEventListener('click', () => {
+      selector.grupo = g.id;
+      $('emoji-buscar').value = '';
+      pintarEmojis();
+      if (g.id !== 'sugeridos' && !selector.datos) cargarEmojis().then(pintarEmojis);
+    });
+    $('emoji-grupos').append(boton);
   });
+  $('emoji-rejilla').addEventListener('click', (ev) => {
+    const boton = ev.target.closest('button[data-emoji]');
+    if (boton) elegirEmoji(boton.dataset.emoji);
+  });
+  $('emoji-buscar').addEventListener('input', () => {
+    pintarEmojis();
+    if (!selector.datos) cargarEmojis().then(pintarEmojis);
+  });
+  // Al buscar, el buscador sube al borde de arriba para que los resultados
+  // queden a la vista encima del teclado.
+  $('emoji-buscar').addEventListener('focus', () => {
+    setTimeout(() => {
+      if (document.activeElement === $('emoji-buscar')) $('campo-emoji').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, 300);
+  });
+  // «Buscar» en el teclado solo esconde el teclado; no crea la categoría.
+  $('emoji-buscar').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); $('emoji-buscar').blur(); }
+  });
+
   // El nombre siempre empieza con mayúscula, y sin espacios de más.
   const nombreLimpio = (texto) => mayuscula(String(texto).replace(/\s+/g, ' ').trim());
   $('cat-nombre').addEventListener('input', () => {
@@ -1648,7 +2047,13 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('cat-nombre').value = '';
     $('cat-ayuda').textContent = '';
     $('cat-ayuda').classList.remove('error');
-    $('cat-dibujo-0').checked = true;
+    const propias = estado.categoriasPropias.filter((c) => c.tipo === formulario.tipo).length;
+    Object.assign(selector, { grupo: 'sugeridos', elegido: DIBUJOS[0], tono: formulario.tipo === 'ingreso' ? 'ingreso' : TONOS_PROPIOS[propias % TONOS_PROPIOS.length] });
+    $('emoji-buscar').value = '';
+    $('emoji-grupos').scrollLeft = 0;
+    pintarVistaCategoria();
+    pintarEmojis();
+    cargarEmojis().then(pintarEmojis);
     $('hoja-mov').inert = true;
     $('velo-cat').hidden = false;
     $('velo-cat').scrollTop = 0;
@@ -1665,18 +2070,16 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     ev.preventDefault();
     const ayuda = $('cat-ayuda');
     const nombre = nombreLimpio($('cat-nombre').value);
-    const error = (texto) => { ayuda.classList.add('error'); ayuda.textContent = texto; $('cat-nombre').focus(); };
+    const error = (texto) => { ayuda.classList.add('error'); ayuda.textContent = texto; $('velo-cat').scrollTop = 0; $('cat-nombre').focus(); };
     if (!nombre) { error('Escribe un nombre para la categoría.'); return; }
     const tipo = formulario.tipo;
     if (categoriasDe(tipo).some((c) => c.nombre.toLocaleLowerCase('es') === nombre.toLocaleLowerCase('es'))) { error('Ya tienes una categoría con ese nombre.'); return; }
-    const elegido = iconos.querySelector('input:checked');
-    const propiasDelTipo = estado.categoriasPropias.filter((c) => c.tipo === tipo).length;
     const categoria = {
       id: nuevoId(),
       tipo,
       nombre,
-      dibujo: elegido ? elegido.value : DIBUJOS[0],
-      tono: tipo === 'ingreso' ? 'ingreso' : TONOS_PROPIOS[propiasDelTipo % TONOS_PROPIOS.length],
+      dibujo: selector.elegido || DIBUJOS[0],
+      tono: selector.tono,
       creado: Date.now(),
     };
     try {
@@ -1789,7 +2192,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
           id: c.id,
           tipo,
           nombre: nombreLimpio(c.nombre).slice(0, 24),
-          dibujo: typeof c.dibujo === 'string' && c.dibujo.length <= 16 ? c.dibujo : DIBUJOS[0],
+          dibujo: typeof c.dibujo === 'string' && c.dibujo.length <= 32 ? c.dibujo : DIBUJOS[0],
           tono: tipo === 'ingreso' ? 'ingreso' : (/^[1-7]$/.test(String(c.tono)) ? String(c.tono) : '1'),
           creado: Number(c.creado) || Date.now(),
         });
@@ -1844,7 +2247,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     if (!$('confirmar').hidden) cerrarConfirmar(false);
     else if (!$('velo-cat').hidden) cerrarNuevaCategoria();
     else if (!$('visor').hidden) cerrarVisor();
-    else if (!$('hoja-mov').hidden) cerrarMovimiento();
+    else if (!$('hoja-mov').hidden) cancelarMovimiento();
+    else if (!$('hoja-detalle').hidden) cerrarDetalle();
     else if (!$('hoja-ajustes').hidden) { cerrarHoja($('hoja-ajustes')); pintar(); }
   });
 
