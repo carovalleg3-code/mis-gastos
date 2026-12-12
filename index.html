@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>Mis gastos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Libreta para anotar gastos e ingresos del mes en pesos colombianos y guardar la foto del respaldo de pago.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis gastos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E4E9FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1220" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+/* Idea: app de finanzas clara y suave. Cabecera lavanda con botones redondos
+   blancos; debajo, un panel más claro con tarjetas blancas. Los gastos del mes
+   van en una tarjeta de color; cada categoría tiene su ilustración y su tono.
+   Una sola columna, letra grande y botones altos para usar con el pulgar. */
+:root {
+  --fondo: #E4E9FB;
+  --panel: #F5F7FD;
+  --tarjeta: #FFFFFF;
+  --tinta: #1B1F2E;
+  --tinta-suave: #626A80;
+  --linea: #E2E6F1;
+  --acento: #4359D6;
+  --sobre-acento: #FFFFFF;
+  --acento-tenue: #E6EAFB;
+  --total-fondo: #4359D6;
+  --peligro: #C2362B;
+  --bien: #006C10;
+  --sombra: 0 1px 2px rgba(27, 31, 46, .04), 0 10px 28px rgba(67, 89, 214, .08);
+  --sombra-boton: 0 10px 24px rgba(67, 89, 214, .32);
+
+  /* Tonos de categoría (identidad; siempre acompañados de ilustración y nombre) */
+  --c1: #257DE0;
+  --c2: #F47230;
+  --c3: #00B894;
+  --c4: #F2A600;
+  --c5: #EE7FAC;
+  --c6: #008A17;
+  --c7: #6A4CE2;
+  --c-gris: #8089A0;
+  --c-ingreso: #008A17;
+
+  --f-texto: "Manrope", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --t-mini: 13px;
+  --t-chico: 15px;
+  --t-base: 18px;
+  --t-medio: 21px;
+  --t-grande: 30px;
+
+  --radio: 22px;
+  --alto-boton: 58px;
+  --alto-nav: 78px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0F1220;
+    --panel: #151929;
+    --tarjeta: #1D2235;
+    --tinta: #ECEEF7;
+    --tinta-suave: #A0A8C0;
+    --linea: #2B3149;
+    --acento: #8C9CF7;
+    --sobre-acento: #0F1220;
+    --acento-tenue: #272E4B;
+    --total-fondo: #3B4CC2;
+    --peligro: #F2877E;
+    --bien: #53C556;
+    --sombra: none;
+    --sombra-boton: 0 10px 24px rgba(0, 0, 0, .4);
+
+    --c1: #338CED;
+    --c2: #E76624;
+    --c3: #00A888;
+    --c4: #D28E05;
+    --c5: #E24D8B;
+    --c6: #0AAC23;
+    --c7: #9887EF;
+    --c-gris: #7B849D;
+    --c-ingreso: #0AAC23;
+    color-scheme: dark;
+  }
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/manrope.woff2) format("woff2");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: var(--t-base);
+  font-weight: 500;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body.bloqueado { overflow: hidden; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.t-1 { --c: var(--c1); } .t-2 { --c: var(--c2); } .t-3 { --c: var(--c3); } .t-4 { --c: var(--c4); }
+.t-5 { --c: var(--c5); } .t-6 { --c: var(--c6); } .t-7 { --c: var(--c7); }
+.t-gris { --c: var(--c-gris); } .t-ingreso { --c: var(--c-ingreso); }
+
+/* ---------- Pantalla principal ---------- */
+.app {
+  max-width: 520px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.cima {
+  padding:
+    calc(14px + env(safe-area-inset-top))
+    calc(18px + env(safe-area-inset-right))
+    20px
+    calc(18px + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cabecera h1 { font-weight: 800; font-size: var(--t-grande); letter-spacing: -.03em; line-height: 1.1; }
+.redondo {
+  width: 52px; height: 52px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: var(--tarjeta);
+  color: var(--tinta);
+  box-shadow: var(--sombra);
+}
+.redondo svg { width: 24px; height: 24px; }
+.redondo:active { background: var(--acento-tenue); }
+
+.mes { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 8px; }
+.mes-titulo { text-align: center; font-weight: 800; font-size: var(--t-medio); letter-spacing: -.01em; line-height: 1.15; }
+.mes-titulo small { display: block; font-weight: 600; font-size: var(--t-chico); letter-spacing: 0; color: var(--tinta-suave); }
+.boton-texto {
+  background: none;
+  border: 0;
+  padding: 10px 8px;
+  min-height: 48px;
+  color: var(--acento);
+  font-weight: 800;
+  border-radius: 12px;
+}
+.volver-hoy { align-self: center; margin: -8px 0 -10px; }
+
+.aviso {
+  background: var(--tarjeta);
+  border-radius: var(--radio);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.aviso .boton-texto { margin: 0 -8px -8px; }
+.aviso.error { border: 2px solid var(--peligro); }
+
+.panel {
+  flex: 1;
+  background: var(--panel);
+  border-radius: 30px 30px 0 0;
+  padding:
+    18px
+    calc(16px + env(safe-area-inset-right))
+    calc(var(--alto-nav) + 48px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.tarjeta { background: var(--tarjeta); border-radius: var(--radio); box-shadow: var(--sombra); }
+
+/* Tarjeta del total */
+.total {
+  background: var(--total-fondo);
+  color: #FFFFFF;
+  border-radius: var(--radio);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  box-shadow: var(--sombra-boton);
+}
+.total-rotulo { font-size: var(--t-chico); font-weight: 600; opacity: .92; }
+.total-cifra { font-size: clamp(36px, 11.5vw, 50px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.total-compara { margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: var(--t-chico); font-weight: 700; }
+.total-pie {
+  align-self: stretch;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .28);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.total-pie div { display: flex; flex-direction: column; min-width: 0; }
+.total-pie span { font-size: var(--t-chico); font-weight: 600; opacity: .92; }
+.total-pie strong { font-size: var(--t-medio); font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.total-pista { align-self: stretch; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .28); font-size: var(--t-chico); font-weight: 600; opacity: .95; }
+
+.seccion { display: flex; flex-direction: column; gap: 12px; }
+.seccion-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; min-height: 32px; }
+.seccion h2 { font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; }
+.seccion-cabecera .boton-texto { margin: -8px -8px -8px 0; }
+.nota { font-size: var(--t-chico); color: var(--tinta-suave); padding: 0 4px; }
+
+/* Ilustración de categoría sobre un círculo del tono de la categoría */
+.ico {
+  width: 46px; height: 46px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--acento-tenue);
+  background: color-mix(in srgb, var(--c, var(--c-gris)) 20%, var(--tarjeta));
+  font-size: 24px;
+  line-height: 1;
+}
+.ico.chico { width: 34px; height: 34px; font-size: 18px; }
+
+/* Gráfica de gastos por categoría */
+.grafica { padding: 18px 6px 6px; display: flex; flex-direction: column; gap: 8px; }
+.dona { position: relative; width: min(232px, 68vw); aspect-ratio: 1; margin: 0 auto 6px; }
+.dona svg { width: 100%; height: 100%; display: block; }
+.dona circle { fill: none; stroke: var(--c); stroke-width: 24; cursor: pointer; transition: opacity .15s ease; }
+.dona.con-filtro circle:not(.elegido) { opacity: .28; }
+.dona-centro {
+  position: absolute;
+  inset: 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  line-height: 1.2;
+}
+.dona-centro span { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); overflow-wrap: anywhere; }
+.dona-centro strong { font-size: clamp(17px, 5.4vw, 22px); font-weight: 800; letter-spacing: -.02em; }
+.cat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 18px;
+  padding: 12px;
+}
+.cat .ico { grid-row: 1 / span 2; }
+.cat-nombre { font-weight: 700; overflow-wrap: anywhere; }
+.cat-nombre small { font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); margin-left: 6px; white-space: nowrap; }
+.cat-monto { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cat-pista { grid-column: 2 / -1; height: 8px; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.cat-barra { display: block; height: 100%; min-width: 8px; border-radius: 999px; background: var(--c); }
+.cat[aria-pressed="true"] { background: var(--acento-tenue); }
+.cat[aria-pressed="true"] .cat-pista { background: var(--tarjeta); }
+.cat:active, .fila:active { background: var(--acento-tenue); }
+
+/* Pestañas de la lista */
+.pestanas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestana {
+  flex: none;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: var(--t-chico);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pestana b { font-weight: 800; margin-left: 4px; }
+.pestana[aria-pressed="true"] { background: var(--tarjeta); color: var(--tinta); box-shadow: var(--sombra); }
+.pestana[aria-pressed="true"] b { color: var(--acento); }
+
+/* Lista de movimientos */
+.dia { display: flex; flex-direction: column; gap: 8px; }
+.dia-titulo { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); padding: 4px 4px 0; }
+.dia-lista { padding: 6px; }
+.fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 70px;
+  padding: 10px 12px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 18px;
+}
+.fila .ico { grid-row: 1 / span 2; }
+.fila-concepto { font-weight: 800; overflow-wrap: anywhere; }
+.fila-monto { grid-row: 1 / span 2; grid-column: 3; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fila-monto.ingreso { color: var(--bien); }
+.fila-meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--tinta-suave);
+  font-size: var(--t-chico);
+  font-weight: 600;
+}
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px 2px 7px;
+  border-radius: 999px;
+  background: var(--acento-tenue);
+  color: var(--acento);
+  font-size: var(--t-mini);
+  font-weight: 800;
+}
+.pastilla svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.vacio {
+  text-align: center;
+  padding: 30px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--tinta-suave);
+}
+.vacio .ico { width: 60px; height: 60px; font-size: 30px; background: var(--acento-tenue); }
+.vacio strong { color: var(--tinta); font-size: var(--t-medio); font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+
+/* Calendario */
+.calendario { padding: 14px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-semana span { text-align: center; font-size: var(--t-mini); font-weight: 800; color: var(--tinta-suave); padding: 4px 0; }
+.cal-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 4px 0;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cal-dia[aria-current="date"] { border-color: var(--acento); }
+.cal-dia[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+.marcas { display: flex; align-items: center; justify-content: center; gap: 4px; height: 9px; }
+.m-gasto { width: 8px; height: 8px; border-radius: 50%; background: var(--acento); }
+.m-ingreso { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--bien); }
+.cal-dia[aria-pressed="true"] .m-gasto { background: currentColor; }
+.cal-dia[aria-pressed="true"] .m-ingreso { border-bottom-color: currentColor; }
+.cal-leyenda { display: flex; justify-content: center; gap: 20px; padding-top: 8px; font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); }
+.cal-leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.dia-resumen { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px; }
+.dia-resumen span { padding: 6px 12px; border-radius: 999px; background: var(--tarjeta); box-shadow: var(--sombra); font-size: var(--t-chico); font-weight: 800; }
+.dia-resumen .ingreso { color: var(--bien); }
+
+/* Barra de abajo */
+.nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.nav-dentro {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: end;
+  background: var(--tarjeta);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -6px 28px rgba(27, 31, 46, .10);
+  padding: 8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+}
+.nav-boton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 60px;
+  border: 0;
+  background: none;
+  border-radius: 16px;
+  color: var(--tinta-suave);
+  font-size: var(--t-mini);
+  font-weight: 800;
+}
+.nav-boton svg { width: 26px; height: 26px; }
+.nav-boton[aria-current="page"] { color: var(--acento); }
+.nav-mas { color: var(--acento); }
+.nav-mas .mas {
+  width: 62px; height: 62px;
+  margin-top: -34px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--acento);
+  color: var(--sobre-acento);
+  box-shadow: var(--sombra-boton);
+  border: 4px solid var(--tarjeta);
+}
+.nav-mas .mas svg { width: 28px; height: 28px; stroke-width: 2.8; }
+.nav-mas:active .mas { transform: scale(.96); }
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--alto-boton);
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--acento);
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font-weight: 800;
+  font-size: var(--t-medio);
+  text-align: center;
+}
+.boton svg { width: 22px; height: 22px; flex: none; stroke-width: 2.4; }
+.boton.secundario { background: var(--tarjeta); border-color: var(--tarjeta); color: var(--acento); font-size: var(--t-base); box-shadow: var(--sombra); }
+.boton.peligro { background: transparent; border-color: transparent; color: var(--peligro); font-size: var(--t-base); }
+.boton.peligro-lleno { background: var(--peligro); border-color: var(--peligro); color: var(--panel); font-size: var(--t-base); }
+.boton:disabled { opacity: .55; }
+.boton:active { transform: translateY(1px); }
+
+/* ---------- Hojas (agregar / ajustes) ---------- */
+.hoja {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--panel);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.hoja-dentro {
+  max-width: 520px;
+  margin: 0 auto;
+  padding:
+    calc(14px + env(safe-area-inset-top))
+    calc(18px + env(safe-area-inset-right))
+    calc(30px + env(safe-area-inset-bottom))
+    calc(18px + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.hoja-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hoja-cabecera h2 { font-weight: 800; font-size: var(--t-grande); letter-spacing: -.03em; line-height: 1.1; }
+
+.segmento { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 20px; background: var(--fondo); }
+.segmento span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 15px;
+  font-weight: 800;
+  color: var(--tinta-suave);
+}
+.segmento input:checked + span { background: var(--tarjeta); color: var(--tinta); box-shadow: var(--sombra); }
+.segmento input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+.campo { display: flex; flex-direction: column; gap: 10px; }
+.campo > label, .campo > .rotulo { font-weight: 800; font-size: var(--t-base); }
+.campo .opcional { font-weight: 600; color: var(--tinta-suave); }
+.entrada {
+  width: 100%;
+  min-height: var(--alto-boton);
+  padding: 12px 18px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  font-size: var(--t-medio);
+  font-weight: 600;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.entrada:focus { outline: none; border-color: var(--acento); }
+.entrada::placeholder { color: var(--tinta-suave); opacity: .7; font-weight: 500; }
+input[type="date"].entrada { display: block; text-align: left; min-width: 0; }
+input[type="date"].entrada::-webkit-date-and-time-value { text-align: left; }
+.monto-caja {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid transparent;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  padding: 10px 20px;
+}
+.monto-caja:focus-within { border-color: var(--acento); }
+.monto-simbolo { font-size: 30px; font-weight: 800; color: var(--tinta-suave); }
+.monto-caja input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  padding: 4px 0;
+  outline: none;
+}
+.monto-caja input::placeholder { color: var(--tinta-suave); opacity: .5; }
+.ayuda { font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); min-height: 1.4em; padding: 0 4px; }
+.ayuda.error { color: var(--peligro); font-weight: 800; }
+.dialogo .ayuda:empty { display: none; }
+
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chip-caja {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 12px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.chip input:checked + .chip-caja { border-color: var(--acento); background: var(--acento-tenue); }
+.chip input:focus-visible + .chip-caja { outline: 3px solid var(--acento); outline-offset: 2px; }
+button.chip-caja.nueva { background: transparent; box-shadow: none; border: 2px dashed var(--acento); color: var(--acento); font-weight: 800; }
+button.chip-caja.nueva .ico { background: var(--acento-tenue); color: var(--acento); }
+button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
+
+.foto-vacia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 140px;
+  padding: 18px;
+  border: 2px dashed var(--acento);
+  border-radius: var(--radio);
+  background: var(--acento-tenue);
+  color: var(--acento);
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+.foto-vacia svg { width: 36px; height: 36px; }
+.foto-vacia small { font-weight: 600; color: var(--tinta-suave); font-size: var(--t-chico); }
+#f-foto:focus-visible + .foto-vacia { outline: 3px solid var(--acento); outline-offset: 2px; }
+.foto-lista { display: flex; flex-direction: column; gap: 10px; }
+.foto-mini {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+.foto-mini img { display: block; width: 100%; max-height: 300px; object-fit: contain; }
+.foto-acciones { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.foto-acciones .boton { min-height: 52px; padding: 8px 6px; font-size: var(--t-chico); border-radius: 16px; cursor: pointer; }
+.acciones-finales { display: flex; flex-direction: column; gap: 10px; }
+
+.bloque { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.bloque h3 { font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; }
+.bloque p { color: var(--tinta-suave); }
+.bloque .boton.secundario { background: var(--panel); border-color: var(--panel); box-shadow: none; }
+.mis-cats { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mis-cats li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; }
+.mis-cats strong { font-weight: 800; overflow-wrap: anywhere; display: block; }
+.mis-cats small { font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
+.mis-cats .boton-texto { color: var(--peligro); }
+
+/* ---------- Visor de foto ---------- */
+.visor { position: fixed; inset: 0; z-index: 40; background: #0B0D16; color: #F5F7FD; display: flex; flex-direction: column; }
+.visor-barra {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
+}
+.visor-barra button {
+  min-height: 48px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, .16);
+  color: #F5F7FD;
+  font-weight: 800;
+}
+.visor-lienzo { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: grid; place-items: center; padding-bottom: env(safe-area-inset-bottom); }
+.visor-lienzo img { max-width: 100%; height: auto; display: block; }
+
+/* ---------- Diálogos y aviso breve ---------- */
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 18, 32, .55);
+  display: grid;
+  place-items: center;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.dialogo {
+  width: 100%;
+  max-width: 420px;
+  background: var(--tarjeta);
+  border-radius: 26px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dialogo h2 { font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; text-wrap: balance; }
+.dialogo p { color: var(--tinta-suave); }
+.dialogo-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.dialogo .boton { font-size: var(--t-base); }
+.dialogo .boton.secundario, .dialogo .entrada { background: var(--panel); border-color: var(--panel); box-shadow: none; }
+.dialogo .entrada:focus { border-color: var(--acento); }
+.iconos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.iconos span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 46px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: 24px;
+  line-height: 1;
+}
+.iconos input:checked + span { border-color: var(--acento); background: var(--acento-tenue); }
+.iconos input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--alto-nav) + 34px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  background: var(--tinta);
+  color: var(--panel);
+  padding: 12px 22px;
+  border-radius: 22px;
+  font-weight: 800;
+  text-align: center;
+  transition: opacity .2s ease;
+}
+.toast.fuera { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .dona circle { transition: none; }
+  .boton:active, .nav-mas:active .mas { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="cima">
+    <header class="cabecera">
+      <h1>Mis gastos</h1>
+      <button type="button" class="redondo" id="btn-ajustes" aria-label="Ajustes">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
+    </header>
+
+    <div class="aviso error" id="aviso-error" role="alert" hidden>
+      <p><strong>No se pueden guardar los datos en este navegador.</strong> Abre la página en Safari, fuera del modo de navegación privada.</p>
+    </div>
+
+    <div class="aviso" id="aviso-instalar" hidden>
+      <p><strong>Ponla en tu pantalla de inicio.</strong> En Safari toca el botón Compartir y elige «Agregar a inicio». Así se abre como una app y tus datos quedan guardados en el teléfono.</p>
+      <button type="button" class="boton-texto" id="btn-aviso-ok">Entendido</button>
+    </div>
+
+    <nav class="mes" aria-label="Cambiar de mes">
+      <button type="button" class="redondo" id="mes-ant" aria-label="Mes anterior">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <p class="mes-titulo" id="mes-titulo" aria-live="polite"></p>
+      <button type="button" class="redondo" id="mes-sig" aria-label="Mes siguiente">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+    <button type="button" class="boton-texto volver-hoy" id="mes-hoy" hidden>Volver a este mes</button>
+  </div>
+
+  <main class="panel" id="contenido"></main>
+</div>
+
+<nav class="nav" id="nav" aria-label="Secciones">
+  <div class="nav-dentro">
+    <button type="button" class="nav-boton" id="nav-resumen" aria-current="page">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9.500h12V10"/></svg>
+      Resumen
+    </button>
+    <button type="button" class="nav-boton nav-mas" id="btn-agregar" aria-label="Agregar un gasto o un ingreso">
+      <span class="mas"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      Agregar
+    </button>
+    <button type="button" class="nav-boton" id="nav-calendario">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>
+      Calendario
+    </button>
+  </div>
+</nav>
+
+<!-- Hoja: nuevo movimiento / editar -->
+<section class="hoja" id="hoja-mov" role="dialog" aria-modal="true" aria-labelledby="hoja-mov-titulo" hidden>
+  <form class="hoja-dentro" id="form-mov" novalidate autocomplete="off">
+    <div class="hoja-cabecera">
+      <h2 id="hoja-mov-titulo">Nuevo gasto</h2>
+      <button type="button" class="redondo" id="btn-cancelar" aria-label="Cancelar y cerrar">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="segmento" role="radiogroup" aria-label="¿Qué quieres anotar?">
+      <label><input class="vh" type="radio" name="tipo" value="gasto" id="f-tipo-gasto" checked><span>Gasto</span></label>
+      <label><input class="vh" type="radio" name="tipo" value="ingreso" id="f-tipo-ingreso"><span>Ingreso</span></label>
+    </div>
+
+    <div class="campo">
+      <label for="f-monto" id="f-monto-rotulo">¿Cuánto fue?</label>
+      <div class="monto-caja">
+        <span class="monto-simbolo" aria-hidden="true">$</span>
+        <input id="f-monto" name="monto" type="text" inputmode="numeric" placeholder="0" aria-describedby="f-monto-ayuda" enterkeyhint="next">
+      </div>
+      <p class="ayuda" id="f-monto-ayuda" aria-live="polite">En pesos colombianos</p>
+    </div>
+
+    <div class="campo">
+      <label for="f-concepto"><span id="f-concepto-rotulo">¿En qué se gastó?</span> <span class="opcional">(opcional)</span></label>
+      <input class="entrada" id="f-concepto" name="concepto" type="text" maxlength="80" placeholder="Ej.: luz, farmacia, mercado" enterkeyhint="done">
+    </div>
+
+    <div class="campo" role="radiogroup" aria-labelledby="f-cat-rotulo">
+      <span class="rotulo" id="f-cat-rotulo">Categoría</span>
+      <div class="chips" id="f-chips"></div>
+    </div>
+
+    <div class="campo">
+      <label for="f-fecha">Fecha</label>
+      <input class="entrada" id="f-fecha" name="fecha" type="date" required>
+    </div>
+
+    <div class="campo">
+      <span class="rotulo" id="f-foto-rotulo">Respaldo de pago <span class="opcional">(opcional)</span></span>
+      <input class="vh" id="f-foto" type="file" accept="image/*" aria-labelledby="f-foto-rotulo">
+      <label class="foto-vacia" id="foto-vacia" for="f-foto">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>
+        Agregar foto del respaldo
+        <small>Toma una foto o elige una de tus fotos</small>
+      </label>
+      <div class="foto-lista" id="foto-lista" hidden>
+        <button type="button" class="foto-mini" id="btn-foto-ver" aria-label="Ver el respaldo en grande">
+          <img id="foto-img" alt="Foto del respaldo de pago">
+        </button>
+        <button type="button" class="boton" id="btn-foto-enviar">
+          <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>
+          Enviar respaldo
+        </button>
+        <p class="ayuda">Se abre el menú del teléfono para enviarlo por WhatsApp, correo o Mensajes.</p>
+        <div class="foto-acciones">
+          <button type="button" class="boton secundario" id="btn-foto-ver2">Ver grande</button>
+          <label class="boton secundario" for="f-foto">Cambiar</label>
+          <button type="button" class="boton peligro" id="btn-foto-quitar">Quitar</button>
+        </div>
+      </div>
+      <p class="ayuda" id="f-foto-ayuda" aria-live="polite"></p>
+    </div>
+
+    <div class="acciones-finales">
+      <button type="submit" class="boton" id="btn-guardar">Guardar gasto</button>
+      <button type="button" class="boton peligro" id="btn-eliminar" hidden>Eliminar</button>
+    </div>
+  </form>
+</section>
+
+<!-- Hoja: ajustes -->
+<section class="hoja" id="hoja-ajustes" role="dialog" aria-modal="true" aria-labelledby="hoja-ajustes-titulo" hidden>
+  <div class="hoja-dentro">
+    <div class="hoja-cabecera">
+      <h2 id="hoja-ajustes-titulo">Ajustes</h2>
+      <button type="button" class="redondo" id="btn-ajustes-cerrar" aria-label="Cerrar ajustes">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="tarjeta bloque">
+      <h3>Mis categorías</h3>
+      <p id="a-cats-vacio">Aún no has creado categorías. Puedes crear una al anotar un gasto o un ingreso, con el botón «Nueva».</p>
+      <ul class="mis-cats" id="a-cats"></ul>
+    </div>
+
+    <div class="tarjeta bloque">
+      <h3>Copia de seguridad</h3>
+      <p>Tus datos y fotos se guardan solo en este teléfono. Guarda una copia de vez en cuando, por si cambias de teléfono o se borra la app.</p>
+      <button type="button" class="boton secundario" id="btn-exportar">Guardar una copia</button>
+      <input class="vh" id="a-importar" type="file" accept=".json,application/json">
+      <label class="boton secundario" for="a-importar" style="cursor:pointer">Recuperar una copia</label>
+      <p class="ayuda" id="a-copia-ayuda" aria-live="polite"></p>
+    </div>
+
+    <p class="nota">Todos los valores están en pesos colombianos.</p>
+  </div>
+</section>
+
+<!-- Visor de la foto -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Respaldo de pago" hidden>
+  <div class="visor-barra">
+    <button type="button" id="btn-visor-cerrar">Cerrar</button>
+    <button type="button" id="btn-visor-enviar">Enviar</button>
+  </div>
+  <div class="visor-lienzo"><img id="visor-img" alt="Respaldo de pago en grande"></div>
+</div>
+
+<!-- Nueva categoría -->
+<div class="velo" id="velo-cat" hidden>
+  <form class="dialogo" id="form-cat" role="dialog" aria-modal="true" aria-labelledby="cat-titulo" novalidate autocomplete="off">
+    <h2 id="cat-titulo">Nueva categoría</h2>
+    <div class="campo">
+      <label for="cat-nombre">Nombre</label>
+      <input class="entrada" id="cat-nombre" type="text" maxlength="24" autocapitalize="sentences" placeholder="Ej.: Mascotas" aria-describedby="cat-ayuda" enterkeyhint="done">
+      <p class="ayuda" id="cat-ayuda" aria-live="polite"></p>
+    </div>
+    <div class="campo" role="radiogroup" aria-labelledby="cat-icono-rotulo">
+      <span class="rotulo" id="cat-icono-rotulo">Elige un dibujo</span>
+      <div class="iconos" id="cat-iconos"></div>
+    </div>
+    <div class="dialogo-botones">
+      <button type="button" class="boton secundario" id="cat-cancelar">Cancelar</button>
+      <button type="submit" class="boton">Crear</button>
+    </div>
+  </form>
+</div>
+
+<!-- Confirmación -->
+<div class="velo" id="confirmar" hidden>
+  <div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+    <h2 id="confirmar-titulo"></h2>
+    <p id="confirmar-texto"></p>
+    <div class="dialogo-botones">
+      <button type="button" class="boton secundario" id="confirmar-no">Cancelar</button>
+      <button type="button" class="boton peligro-lleno" id="confirmar-si">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast fuera" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Categorías ----------
+  // "tono" elige el color en la gráfica: 1 a 7, 'gris' u 'ingreso'.
+  const CATEGORIAS_FIJAS = [
+    { id: 'mercado', tipo: 'gasto', nombre: 'Mercado', dibujo: '🛒', tono: '1' },
+    { id: 'servicios', tipo: 'gasto', nombre: 'Servicios', dibujo: '💡', tono: '2' },
+    { id: 'casa', tipo: 'gasto', nombre: 'Casa', dibujo: '🏠', tono: '3' },
+    { id: 'transporte', tipo: 'gasto', nombre: 'Transporte', dibujo: '🚌', tono: '4' },
+    { id: 'ropa', tipo: 'gasto', nombre: 'Ropa', dibujo: '👕', tono: '5' },
+    { id: 'salud', tipo: 'gasto', nombre: 'Salud', dibujo: '💊', tono: '6' },
+    { id: 'familia', tipo: 'gasto', nombre: 'Familia', dibujo: '❤️', tono: '7' },
+    { id: 'otros', tipo: 'gasto', nombre: 'Otros', dibujo: '🧾', tono: 'gris' },
+    { id: 'sueldo', tipo: 'ingreso', nombre: 'Sueldo', dibujo: '💼', tono: 'ingreso' },
+    { id: 'pension', tipo: 'ingreso', nombre: 'Pensión', dibujo: '🏦', tono: 'ingreso' },
+    { id: 'negocio', tipo: 'ingreso', nombre: 'Negocio', dibujo: '🏪', tono: 'ingreso' },
+    { id: 'ayuda', tipo: 'ingreso', nombre: 'Familia', dibujo: '🤝', tono: 'ingreso' },
+    { id: 'otros-ingresos', tipo: 'ingreso', nombre: 'Otros', dibujo: '💰', tono: 'ingreso' },
+  ];
+  // Orden en que las categorías nuevas toman un tono (primero los menos usados).
+  const TONOS_PROPIOS = ['5', '7', '4', '2', '6', '3', '1'];
+  const ID_OTROS = { gasto: 'otros', ingreso: 'otros-ingresos' };
+  const DIBUJOS = ['🐶', '🚗', '⛽', '📱', '📺', '🌐', '💧', '🔥', '🍽️', '☕', '🍞', '🎓', '📚', '✈️', '🎉', '🎁', '💇', '🧴', '🏋️', '🦷', '👓', '🏥', '🧹', '🔧', '🌱', '⛪', '💳', '🧵', '🐔', '🚕', '💰', '⭐'];
+
+  const CLAVE_AVISO = 'mis-gastos:aviso-instalar';
+  const LADO_MAXIMO_FOTO = 1600;
+
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Fechas ----------
+  const dos = (n) => String(n).padStart(2, '0');
+  const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
+  const mesDe = (fechaISO) => fechaISO.slice(0, 7);
+  const fechaLocal = (fechaISO) => { const [a, m, d] = fechaISO.split('-').map(Number); return new Date(a, m - 1, d); };
+  const mayuscula = (s) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);
+  const fmtMes = new Intl.DateTimeFormat('es-CO', { month: 'long' });
+  const fmtDiaSemana = new Intl.DateTimeFormat('es-CO', { weekday: 'long' });
+  const nombreDelMes = (mes) => { const [a, m] = mes.split('-').map(Number); return fmtMes.format(new Date(a, m - 1, 1)); };
+  const moverMes = (mes, pasos) => {
+    const [a, m] = mes.split('-').map(Number);
+    const d = new Date(a, m - 1 + pasos, 1);
+    return `${d.getFullYear()}-${dos(d.getMonth() + 1)}`;
+  };
+  const fechaLarga = (fechaISO) => { const f = fechaLocal(fechaISO); return `${fmtDiaSemana.format(f)} ${f.getDate()} de ${fmtMes.format(f)}`; };
+
+  // ---------- Dinero: pesos colombianos, sin centavos, miles con punto ----------
+  const miles = (n) => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const dinero = (n) => `${n < 0 ? '−' : ''}$ ${miles(n)}`;
+  const leerMonto = (texto) => { const cifras = String(texto).replace(/\D/g, ''); return cifras ? parseInt(cifras, 10) : NaN; };
+
+  // ---------- Base de datos del teléfono (IndexedDB) ----------
+  let bd = null;
+  function abrirBD() {
+    return new Promise((ok, mal) => {
+      let pedido;
+      try { pedido = indexedDB.open('mis-gastos', 1); } catch (e) { mal(e); return; }
+      pedido.onupgradeneeded = () => {
+        const b = pedido.result;
+        for (const almacen of ['movimientos', 'fotos', 'categorias']) {
+          if (!b.objectStoreNames.contains(almacen)) b.createObjectStore(almacen, { keyPath: 'id' });
+        }
+      };
+      pedido.onsuccess = () => ok(pedido.result);
+      pedido.onerror = () => mal(pedido.error);
+      pedido.onblocked = () => mal(new Error('bloqueada'));
+    });
+  }
+  // Ejecuta varias operaciones en una sola transacción; termina cuando todo quedó escrito.
+  function transaccion(almacenes, modo, trabajo) {
+    return new Promise((ok, mal) => {
+      if (!bd) { mal(new Error('sin base de datos')); return; }
+      const t = bd.transaction(almacenes, modo);
+      let resultado;
+      t.oncomplete = () => ok(resultado);
+      t.onerror = () => mal(t.error);
+      t.onabort = () => mal(t.error || new Error('cancelada'));
+      resultado = trabajo(t);
+    });
+  }
+  const pedir = (pedido) => new Promise((ok, mal) => { pedido.onsuccess = () => ok(pedido.result); pedido.onerror = () => mal(pedido.error); });
+  const leerTodo = (almacen) => transaccion([almacen], 'readonly', (t) => pedir(t.objectStore(almacen).getAll())).then((p) => p);
+  const leerUno = (almacen, id) => transaccion([almacen], 'readonly', (t) => pedir(t.objectStore(almacen).get(id))).then((p) => p);
+
+  const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+
+  // ---------- Estado ----------
+  const estado = {
+    movimientos: [],
+    categoriasPropias: [],
+    vista: 'resumen',     // 'resumen' | 'calendario'
+    mes: mesDe(hoyISO()),
+    dia: hoyISO(),        // día elegido en el calendario
+    categoria: null,      // categoría elegida en la gráfica
+    pestana: 'todos',     // 'todos' | 'gastos' | 'ingresos' | 'sin'
+  };
+  const formulario = { id: null, tipo: 'gasto', fotoIdAnterior: null, fotoNueva: null, fotoQuitada: false, blob: null, url: null, guardando: false };
+
+  const categoriasDe = (tipo) => {
+    const fijas = CATEGORIAS_FIJAS.filter((c) => c.tipo === tipo);
+    const propias = estado.categoriasPropias.filter((c) => c.tipo === tipo).sort((a, b) => a.creado - b.creado);
+    return [...fijas.slice(0, -1), ...propias, fijas[fijas.length - 1]];
+  };
+  const buscarCategoria = (id) => CATEGORIAS_FIJAS.find((c) => c.id === id) || estado.categoriasPropias.find((c) => c.id === id);
+  // Si la categoría de un movimiento se borró, se muestra como «Otros».
+  const categoriaDe = (mov) => {
+    const c = buscarCategoria(mov.categoria);
+    return c && c.tipo === mov.tipo ? c : buscarCategoria(ID_OTROS[mov.tipo]);
+  };
+
+  // ---------- Ayudas de pantalla ----------
+  function crear(etiqueta, atributos, hijos) {
+    const e = document.createElement(etiqueta);
+    if (atributos) {
+      for (const [k, v] of Object.entries(atributos)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') e.className = v;
+        else if (k === 'text') e.textContent = v;
+        else e.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const h of [].concat(hijos || [])) if (h) e.append(h);
+    return e;
+  }
+  const SVG = 'http://www.w3.org/2000/svg';
+  // "trazos" es siempre una constante de la app, nunca texto escrito por la persona.
+  function dibujoDeLineas(trazos) {
+    const caja = document.createElement('span');
+    caja.innerHTML = `<svg class="trazo" viewBox="0 0 24 24" aria-hidden="true">${trazos}</svg>`;
+    return caja.firstChild;
+  }
+  const ICONO_CLIP = '<path d="M20 11.500l-7.800 7.800a5 5 0 0 1-7-7L13 4.400a3.300 3.300 0 0 1 4.700 4.700l-7.800 7.700a1.700 1.700 0 0 1-2.400-2.400L14.500 7.500"/>';
+  const ICONO_MAS = '<path d="M12 5v14M5 12h14"/>';
+  const circulo = (categoria, chico) => crear('span', { class: `ico t-${categoria.tono}${chico ? ' chico' : ''}`, 'aria-hidden': 'true', text: categoria.dibujo });
+
+  let relojToast = null;
+  function avisar(texto) {
+    const t = $('toast');
+    t.textContent = texto;
+    t.classList.remove('fuera');
+    clearTimeout(relojToast);
+    relojToast = setTimeout(() => t.classList.add('fuera'), 3200);
+  }
+
+  let resolverConfirmar = null;
+  function confirmar(titulo, texto, textoSi) {
+    $('confirmar-titulo').textContent = titulo;
+    $('confirmar-texto').textContent = texto;
+    $('confirmar-si').textContent = textoSi;
+    $('confirmar').hidden = false;
+    $('confirmar-no').focus();
+    return new Promise((ok) => { resolverConfirmar = ok; });
+  }
+  function cerrarConfirmar(respuesta) {
+    $('confirmar').hidden = true;
+    if (resolverConfirmar) { resolverConfirmar(respuesta); resolverConfirmar = null; }
+  }
+  $('confirmar-no').addEventListener('click', () => cerrarConfirmar(false));
+  $('confirmar-si').addEventListener('click', () => cerrarConfirmar(true));
+
+  let botonQueAbrio = null;
+  function abrirHoja(hoja) {
+    $('toast').classList.add('fuera');
+    botonQueAbrio = document.activeElement;
+    hoja.hidden = false;
+    hoja.scrollTop = 0;
+    $('app').inert = true;
+    $('nav').hidden = true;
+    document.body.classList.add('bloqueado');
+  }
+  function cerrarHoja(hoja) {
+    hoja.hidden = true;
+    $('app').inert = false;
+    $('nav').hidden = false;
+    document.body.classList.remove('bloqueado');
+    if (botonQueAbrio && document.contains(botonQueAbrio)) botonQueAbrio.focus();
+    botonQueAbrio = null;
+  }
+
+  // ---------- Piezas compartidas ----------
+  const sumar = (lista) => lista.reduce((s, m) => s + m.monto, 0);
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const porFechaReciente = (a, b) => (a.fecha === b.fecha ? b.creado - a.creado : (a.fecha < b.fecha ? 1 : -1));
+
+  function filaMovimiento(m) {
+    const c = categoriaDe(m);
+    const esIngreso = m.tipo === 'ingreso';
+    const fila = crear('button', { type: 'button', class: 'fila' }, [
+      circulo(c),
+      crear('span', { class: 'fila-concepto', text: m.concepto || c.nombre }),
+      crear('span', { class: `fila-monto${esIngreso ? ' ingreso' : ''}`, text: `${esIngreso ? '+' : '−'}${dinero(m.monto)}` }),
+      crear('span', { class: 'fila-meta' }, [
+        crear('span', { text: m.concepto ? c.nombre : (esIngreso ? 'Ingreso' : 'Gasto') }),
+        m.fotoId ? crear('span', { class: 'pastilla' }, [dibujoDeLineas(ICONO_CLIP), 'Con respaldo']) : null,
+      ]),
+    ]);
+    fila.addEventListener('click', () => abrirMovimiento(m));
+    return fila;
+  }
+
+  function tarjetaVacia(dibujo, titulo, texto) {
+    return crear('div', { class: 'tarjeta vacio' }, [
+      dibujo ? crear('span', { class: 'ico', 'aria-hidden': 'true', text: dibujo }) : null,
+      titulo ? crear('strong', { text: titulo }) : null,
+      crear('span', { text: texto }),
+    ]);
+  }
+
+  // ---------- Vista: resumen ----------
+  function dona(porCategoria, total) {
+    const R = 84;
+    const largo = 2 * Math.PI * R;
+    const hueco = porCategoria.length > 1 ? 2.4 : 0;
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 200 200');
+    svg.setAttribute('aria-hidden', 'true');
+    let inicio = 0;
+    for (const c of porCategoria) {
+      const tramo = (c.total / total) * largo;
+      const arco = document.createElementNS(SVG, 'circle');
+      arco.setAttribute('cx', '100');
+      arco.setAttribute('cy', '100');
+      arco.setAttribute('r', String(R));
+      arco.setAttribute('class', `t-${c.tono}${estado.categoria === c.id ? ' elegido' : ''}`);
+      arco.setAttribute('stroke-dasharray', `${Math.max(1.2, tramo - hueco)} ${largo}`);
+      arco.setAttribute('stroke-dashoffset', String(-inicio));
+      arco.setAttribute('transform', 'rotate(-90 100 100)');
+      arco.addEventListener('click', () => elegirCategoriaGrafica(c.id));
+      svg.append(arco);
+      inicio += tramo;
+    }
+    const elegida = porCategoria.find((c) => c.id === estado.categoria);
+    const centro = elegida
+      ? [crear('span', { text: elegida.nombre }), crear('strong', { text: dinero(elegida.total) }), crear('span', { text: `${Math.round((elegida.total / total) * 100)} % del mes` })]
+      : [crear('span', { text: 'Gastos' }), crear('strong', { text: dinero(total) })];
+    return crear('div', { class: `dona${elegida ? ' con-filtro' : ''}` }, [svg, crear('div', { class: 'dona-centro' }, centro)]);
+  }
+  function elegirCategoriaGrafica(id) {
+    estado.categoria = estado.categoria === id ? null : id;
+    if (estado.categoria) estado.pestana = 'todos';
+    pintar();
+  }
+
+  function vistaResumen(delMes) {
+    const nombreMes = nombreDelMes(estado.mes);
+    const gastos = delMes.filter((m) => m.tipo === 'gasto');
+    const ingresos = delMes.filter((m) => m.tipo === 'ingreso');
+    const totalGastos = sumar(gastos);
+    const totalIngresos = sumar(ingresos);
+    const partes = [];
+
+    // Tarjeta del mes
+    const tarjeta = [
+      crear('span', { class: 'total-rotulo', text: `Gastos de ${nombreMes}` }),
+      crear('span', { class: 'total-cifra', text: dinero(totalGastos) }),
+    ];
+    const mesAnterior = moverMes(estado.mes, -1);
+    const gastosAnterior = sumar(estado.movimientos.filter((m) => m.tipo === 'gasto' && mesDe(m.fecha) === mesAnterior));
+    if (totalGastos > 0 && gastosAnterior > 0) {
+      const diferencia = totalGastos - gastosAnterior;
+      const anterior = nombreDelMes(mesAnterior);
+      tarjeta.push(crear('span', {
+        class: 'total-compara',
+        text: diferencia === 0 ? `Igual que en ${anterior}` : `${dinero(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'} que en ${anterior}`,
+      }));
+    }
+    if (totalIngresos > 0) {
+      const queda = totalIngresos - totalGastos;
+      tarjeta.push(crear('div', { class: 'total-pie' }, [
+        crear('div', null, [crear('span', { text: 'Ingresos' }), crear('strong', { text: dinero(totalIngresos) })]),
+        crear('div', null, [crear('span', { text: queda >= 0 ? 'Te queda' : 'Gastaste de más' }), crear('strong', { text: dinero(Math.abs(queda)) })]),
+      ]));
+    } else {
+      tarjeta.push(crear('span', { class: 'total-pista', text: 'Anota también tus ingresos para ver cuánto te queda en el mes.' }));
+    }
+    partes.push(crear('section', { class: 'total', 'aria-label': 'Resumen del mes' }, tarjeta));
+
+    if (delMes.length === 0) {
+      partes.push(tarjetaVacia('🧾', `Aún no hay nada anotado en ${nombreMes}`, 'Toca «Agregar» para anotar un gasto o un ingreso.'));
+      return partes;
+    }
+
+    // Gráfica de gastos por categoría
+    if (gastos.length > 0) {
+      const porCategoria = categoriasDe('gasto')
+        .map((c) => ({ ...c, total: sumar(gastos.filter((m) => categoriaDe(m).id === c.id)) }))
+        .filter((c) => c.total > 0)
+        .sort((a, b) => b.total - a.total);
+      if (estado.categoria && !porCategoria.some((c) => c.id === estado.categoria)) estado.categoria = null;
+      const filas = porCategoria.map((c) => {
+        const parte = c.total / totalGastos;
+        const barra = crear('span', { class: 'cat-barra' });
+        barra.style.width = `${Math.max(3, parte * 100)}%`;
+        const activa = estado.categoria === c.id;
+        const fila = crear('button', {
+          type: 'button',
+          class: `cat t-${c.tono}`,
+          'aria-pressed': activa ? 'true' : 'false',
+          'aria-label': `${c.nombre}: ${dinero(c.total)}, ${Math.round(parte * 100)} por ciento de los gastos. ${activa ? 'Toca para ver todo' : 'Toca para ver solo estos gastos'}`,
+        }, [
+          circulo(c),
+          crear('span', { class: 'cat-nombre' }, [c.nombre, crear('small', { text: `${Math.round(parte * 100)} %` })]),
+          crear('span', { class: 'cat-monto', text: dinero(c.total) }),
+          crear('span', { class: 'cat-pista' }, barra),
+        ]);
+        fila.addEventListener('click', () => elegirCategoriaGrafica(c.id));
+        return fila;
+      });
+      partes.push(crear('section', { class: 'seccion', 'aria-labelledby': 'tit-cat' }, [
+        crear('div', { class: 'seccion-cabecera' }, crear('h2', { id: 'tit-cat', text: 'Gastos por categoría' })),
+        crear('div', { class: 'tarjeta grafica' }, [dona(porCategoria, totalGastos), ...filas]),
+        crear('p', { class: 'nota', text: 'Toca una categoría para ver solo esos gastos.' }),
+      ]));
+    } else {
+      estado.categoria = null;
+    }
+
+    // Movimientos del mes
+    const elegida = estado.categoria ? buscarCategoria(estado.categoria) : null;
+    const cabecera = [crear('h2', { id: 'tit-lista', text: elegida ? `Gastos de ${elegida.nombre}` : 'Movimientos' })];
+    if (elegida) {
+      const todos = crear('button', { type: 'button', class: 'boton-texto', text: 'Ver todos' });
+      todos.addEventListener('click', () => { estado.categoria = null; pintar(); });
+      cabecera.push(todos);
+    }
+    const sinRespaldo = delMes.filter((m) => !m.fotoId).length;
+    const pestanas = [
+      { id: 'todos', nombre: 'Todos', cuenta: delMes.length },
+      { id: 'gastos', nombre: 'Gastos', cuenta: gastos.length },
+      { id: 'ingresos', nombre: 'Ingresos', cuenta: ingresos.length },
+      { id: 'sin', nombre: 'Sin respaldo', cuenta: sinRespaldo },
+    ].map((p) => {
+      const b = crear('button', { type: 'button', class: 'pestana', 'aria-pressed': estado.pestana === p.id ? 'true' : 'false' }, [p.nombre, crear('b', { text: String(p.cuenta) })]);
+      b.addEventListener('click', () => { estado.pestana = p.id; if (p.id !== 'todos') estado.categoria = null; pintar(); });
+      return b;
+    });
+    const visibles = delMes.filter((m) => {
+      if (elegida) return m.tipo === 'gasto' && categoriaDe(m).id === elegida.id;
+      if (estado.pestana === 'gastos') return m.tipo === 'gasto';
+      if (estado.pestana === 'ingresos') return m.tipo === 'ingreso';
+      if (estado.pestana === 'sin') return !m.fotoId;
+      return true;
+    });
+    const dias = [];
+    for (const m of visibles) {
+      let dia = dias[dias.length - 1];
+      if (!dia || dia.fecha !== m.fecha) { dia = { fecha: m.fecha, movimientos: [] }; dias.push(dia); }
+      dia.movimientos.push(m);
+    }
+    const hoy = hoyISO();
+    const bloques = dias.map((dia) => {
+      const f = fechaLocal(dia.fecha);
+      const rotulo = dia.fecha === hoy ? `Hoy, ${fmtDiaSemana.format(f)} ${f.getDate()}` : `${mayuscula(fmtDiaSemana.format(f))} ${f.getDate()}`;
+      return crear('div', { class: 'dia' }, [
+        crear('h3', { class: 'dia-titulo', text: rotulo }),
+        crear('div', { class: 'tarjeta dia-lista' }, dia.movimientos.map(filaMovimiento)),
+      ]);
+    });
+    if (bloques.length === 0) {
+      bloques.push(tarjetaVacia(null, null, estado.pestana === 'sin' ? 'Todo lo anotado este mes ya tiene su respaldo.' : 'No hay nada anotado aquí este mes.'));
+    }
+    partes.push(crear('section', { class: 'seccion', 'aria-labelledby': 'tit-lista' }, [
+      crear('div', { class: 'seccion-cabecera' }, cabecera),
+      elegida ? null : crear('div', { class: 'pestanas', role: 'group', 'aria-label': 'Mostrar' }, pestanas),
+      ...bloques,
+    ]));
+    return partes;
+  }
+
+  // ---------- Vista: calendario ----------
+  function vistaCalendario(delMes) {
+    const [anio, mesNumero] = estado.mes.split('-').map(Number);
+    const hoy = hoyISO();
+    if (mesDe(estado.dia) !== estado.mes) estado.dia = mesDe(hoy) === estado.mes ? hoy : `${estado.mes}-01`;
+    const diasDelMes = new Date(anio, mesNumero, 0).getDate();
+    const primerDia = new Date(anio, mesNumero - 1, 1).getDay(); // 0 = domingo
+
+    const celdas = [];
+    for (let i = 0; i < primerDia; i++) celdas.push(crear('span', { 'aria-hidden': 'true' }));
+    for (let d = 1; d <= diasDelMes; d++) {
+      const fecha = `${estado.mes}-${dos(d)}`;
+      const delDia = delMes.filter((m) => m.fecha === fecha);
+      const nGastos = delDia.filter((m) => m.tipo === 'gasto').length;
+      const nIngresos = delDia.length - nGastos;
+      const detalle = delDia.length === 0 ? 'sin movimientos' : [nGastos ? plural(nGastos, 'gasto', 'gastos') : '', nIngresos ? plural(nIngresos, 'ingreso', 'ingresos') : ''].filter(Boolean).join(' y ');
+      const celda = crear('button', {
+        type: 'button',
+        class: 'cal-dia',
+        'aria-pressed': fecha === estado.dia ? 'true' : 'false',
+        'aria-current': fecha === hoy ? 'date' : null,
+        'aria-label': `${fechaLarga(fecha)}${fecha === hoy ? ', hoy' : ''}: ${detalle}`,
+      }, [
+        crear('span', { text: String(d) }),
+        crear('span', { class: 'marcas' }, [nGastos ? crear('span', { class: 'm-gasto' }) : null, nIngresos ? crear('span', { class: 'm-ingreso' }) : null]),
+      ]);
+      celda.addEventListener('click', () => { estado.dia = fecha; pintar(); });
+      celdas.push(celda);
+    }
+
+    const calendario = crear('section', { class: 'tarjeta calendario', 'aria-label': `Calendario de ${nombreDelMes(estado.mes)}` }, [
+      crear('div', { class: 'cal-semana', 'aria-hidden': 'true' }, ['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((l) => crear('span', { text: l }))),
+      crear('div', { class: 'cal-dias' }, celdas),
+      crear('div', { class: 'cal-leyenda', 'aria-hidden': 'true' }, [
+        crear('span', null, [crear('span', { class: 'm-gasto' }), 'Gasto']),
+        crear('span', null, [crear('span', { class: 'm-ingreso' }), 'Ingreso']),
+      ]),
+    ]);
+
+    const delDia = delMes.filter((m) => m.fecha === estado.dia).sort((a, b) => b.creado - a.creado);
+    const gastosDia = sumar(delDia.filter((m) => m.tipo === 'gasto'));
+    const ingresosDia = sumar(delDia.filter((m) => m.tipo === 'ingreso'));
+    const seccionDia = crear('section', { class: 'seccion', 'aria-labelledby': 'tit-dia' }, [
+      crear('div', { class: 'seccion-cabecera' }, crear('h2', { id: 'tit-dia', text: `${estado.dia === hoy ? 'Hoy, ' : ''}${estado.dia === hoy ? fechaLarga(estado.dia) : mayuscula(fechaLarga(estado.dia))}` })),
+      delDia.length > 0 ? crear('div', { class: 'dia-resumen' }, [
+        gastosDia > 0 ? crear('span', { text: `Gastos −${dinero(gastosDia)}` }) : null,
+        ingresosDia > 0 ? crear('span', { class: 'ingreso', text: `Ingresos +${dinero(ingresosDia)}` }) : null,
+      ]) : null,
+      delDia.length > 0
+        ? crear('div', { class: 'tarjeta dia-lista' }, delDia.map(filaMovimiento))
+        : tarjetaVacia(null, null, 'No hay gastos ni ingresos anotados este día. Toca «Agregar» para anotar uno con esta fecha.'),
+    ]);
+    return [calendario, seccionDia];
+  }
+
+  function pintar() {
+    const [anio] = estado.mes.split('-').map(Number);
+    $('mes-titulo').replaceChildren(mayuscula(nombreDelMes(estado.mes)), crear('small', { text: String(anio) }));
+    $('mes-hoy').hidden = estado.mes === mesDe(hoyISO());
+    $('nav-resumen').setAttribute('aria-current', estado.vista === 'resumen' ? 'page' : 'false');
+    $('nav-calendario').setAttribute('aria-current', estado.vista === 'calendario' ? 'page' : 'false');
+    const delMes = estado.movimientos.filter((m) => mesDe(m.fecha) === estado.mes).sort(porFechaReciente);
+    const partes = estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes);
+    $('contenido').replaceChildren(...partes.filter(Boolean));
+  }
+
+  const cambiarMes = (mes) => { estado.mes = mes; estado.categoria = null; estado.pestana = 'todos'; pintar(); };
+  $('mes-ant').addEventListener('click', () => cambiarMes(moverMes(estado.mes, -1)));
+  $('mes-sig').addEventListener('click', () => cambiarMes(moverMes(estado.mes, 1)));
+  $('mes-hoy').addEventListener('click', () => { estado.dia = hoyISO(); cambiarMes(mesDe(hoyISO())); });
+  const cambiarVista = (vista) => { estado.vista = vista; pintar(); window.scrollTo(0, 0); };
+  $('nav-resumen').addEventListener('click', () => cambiarVista('resumen'));
+  $('nav-calendario').addEventListener('click', () => cambiarVista('calendario'));
+
+  // ---------- Formulario de gasto o ingreso ----------
+  const chips = $('f-chips');
+  function pintarChips(tipo, elegida) {
+    const lista = categoriasDe(tipo);
+    const marcada = lista.some((c) => c.id === elegida) ? elegida : lista[0].id;
+    const piezas = lista.map((c) => crear('label', { class: 'chip' }, [
+      crear('input', { type: 'radio', name: 'categoria', value: c.id, id: `f-cat-${c.id}`, class: 'vh', checked: c.id === marcada }),
+      crear('span', { class: 'chip-caja' }, [circulo(c, true), c.nombre]),
+    ]));
+    const nueva = crear('button', { type: 'button', class: 'chip-caja nueva', id: 'btn-cat-nueva' }, [
+      crear('span', { class: 'ico chico', 'aria-hidden': 'true' }, dibujoDeLineas(ICONO_MAS)),
+      'Nueva',
+    ]);
+    nueva.addEventListener('click', abrirNuevaCategoria);
+    chips.replaceChildren(...piezas, nueva);
+  }
+  const categoriaElegida = () => { const r = chips.querySelector('input:checked'); return r ? r.value : ID_OTROS[formulario.tipo]; };
+
+  function ponerTipo(tipo, categoria) {
+    formulario.tipo = tipo;
+    const esIngreso = tipo === 'ingreso';
+    $(`f-tipo-${tipo}`).checked = true;
+    $('hoja-mov-titulo').textContent = `${formulario.id ? 'Editar' : 'Nuevo'} ${esIngreso ? 'ingreso' : 'gasto'}`;
+    $('btn-guardar').textContent = formulario.id ? 'Guardar cambios' : `Guardar ${esIngreso ? 'ingreso' : 'gasto'}`;
+    $('btn-eliminar').textContent = `Eliminar este ${esIngreso ? 'ingreso' : 'gasto'}`;
+    $('f-monto-rotulo').textContent = esIngreso ? '¿Cuánto recibiste?' : '¿Cuánto fue?';
+    $('f-concepto-rotulo').textContent = esIngreso ? '¿De dónde vino?' : '¿En qué se gastó?';
+    $('f-concepto').placeholder = esIngreso ? 'Ej.: pensión de diciembre' : 'Ej.: luz, farmacia, mercado';
+    pintarChips(tipo, categoria);
+  }
+  $('f-tipo-gasto').addEventListener('change', () => ponerTipo('gasto'));
+  $('f-tipo-ingreso').addEventListener('change', () => ponerTipo('ingreso'));
+
+  function soltarUrlFoto() {
+    if (formulario.url) { URL.revokeObjectURL(formulario.url); formulario.url = null; }
+  }
+  function mostrarFoto(blob) {
+    soltarUrlFoto();
+    formulario.blob = blob || null;
+    if (blob) {
+      formulario.url = URL.createObjectURL(blob);
+      $('foto-img').src = formulario.url;
+    } else {
+      $('foto-img').removeAttribute('src');
+    }
+    $('foto-lista').hidden = !blob;
+    $('foto-vacia').hidden = !!blob;
+  }
+  function ayudaMonto(error) {
+    const p = $('f-monto-ayuda');
+    p.classList.toggle('error', !!error);
+    p.textContent = error || 'En pesos colombianos';
+  }
+  // Mientras se escribe, pone los puntos de miles: 1250000 → 1.250.000
+  $('f-monto').addEventListener('input', () => {
+    const cifras = $('f-monto').value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+    $('f-monto').value = cifras ? miles(Number(cifras)) : '';
+    ayudaMonto('');
+  });
+
+  async function abrirMovimiento(mov) {
+    Object.assign(formulario, { id: mov ? mov.id : null, fotoIdAnterior: mov ? mov.fotoId || null : null, fotoNueva: null, fotoQuitada: false, guardando: false });
+    $('btn-guardar').disabled = false;
+    $('btn-eliminar').hidden = !mov;
+    $('f-monto').value = mov ? miles(mov.monto) : '';
+    $('f-concepto').value = mov ? mov.concepto || '' : '';
+    const hoy = hoyISO();
+    const fechaNueva = estado.vista === 'calendario' && mesDe(estado.dia) === estado.mes ? estado.dia : (estado.mes === mesDe(hoy) ? hoy : `${estado.mes}-01`);
+    $('f-fecha').value = mov ? mov.fecha : fechaNueva;
+    ponerTipo(mov ? mov.tipo : 'gasto', mov ? categoriaDe(mov).id : null);
+    $('f-foto').value = '';
+    $('f-foto-ayuda').textContent = '';
+    $('f-foto-ayuda').classList.remove('error');
+    mostrarFoto(null);
+    ayudaMonto('');
+    abrirHoja($('hoja-mov'));
+    if (!mov) $('f-monto').focus();
+
+    if (mov && mov.fotoId) {
+      try {
+        const foto = await leerUno('fotos', mov.fotoId);
+        if (foto && formulario.id === mov.id && !formulario.fotoNueva && !formulario.fotoQuitada) {
+          mostrarFoto(new Blob([foto.datos], { type: foto.tipo || 'image/jpeg' }));
+        } else if (!foto) {
+          $('f-foto-ayuda').textContent = 'No se encontró la foto guardada.';
+        }
+      } catch (e) {
+        $('f-foto-ayuda').textContent = 'No se pudo abrir la foto guardada.';
+      }
+    }
+  }
+  function cerrarMovimiento() {
+    cerrarHoja($('hoja-mov'));
+    soltarUrlFoto();
+    formulario.fotoNueva = null;
+    formulario.blob = null;
+  }
+
+  $('btn-agregar').addEventListener('click', () => abrirMovimiento(null));
+  $('btn-cancelar').addEventListener('click', cerrarMovimiento);
+
+  // Reduce la foto para que ocupe poco espacio y se siga leyendo bien.
+  function reducirFoto(archivo) {
+    return new Promise((ok, mal) => {
+      const url = URL.createObjectURL(archivo);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const escala = Math.min(1, LADO_MAXIMO_FOTO / Math.max(img.naturalWidth, img.naturalHeight));
+          const ancho = Math.max(1, Math.round(img.naturalWidth * escala));
+          const alto = Math.max(1, Math.round(img.naturalHeight * escala));
+          const lienzo = document.createElement('canvas');
+          lienzo.width = ancho;
+          lienzo.height = alto;
+          const ctx = lienzo.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, ancho, alto);
+          ctx.drawImage(img, 0, 0, ancho, alto);
+          URL.revokeObjectURL(url);
+          lienzo.toBlob((b) => (b ? ok(b) : mal(new Error('sin imagen'))), 'image/jpeg', 0.82);
+        } catch (e) { URL.revokeObjectURL(url); mal(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('no es una imagen')); };
+      img.src = url;
+    });
+  }
+
+  $('f-foto').addEventListener('change', async () => {
+    const archivo = $('f-foto').files && $('f-foto').files[0];
+    $('f-foto').value = '';
+    if (!archivo) return;
+    const ayuda = $('f-foto-ayuda');
+    ayuda.classList.remove('error');
+    ayuda.textContent = 'Preparando la foto…';
+    try {
+      const blob = await reducirFoto(archivo);
+      formulario.fotoNueva = blob;
+      formulario.fotoQuitada = false;
+      mostrarFoto(blob);
+      ayuda.textContent = '';
+    } catch (e) {
+      ayuda.classList.add('error');
+      ayuda.textContent = 'No se pudo usar esa foto. Prueba con otra imagen.';
+    }
+  });
+  $('btn-foto-quitar').addEventListener('click', () => {
+    formulario.fotoNueva = null;
+    formulario.fotoQuitada = true;
+    mostrarFoto(null);
+  });
+
+  $('form-mov').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (formulario.guardando) return;
+    const monto = leerMonto($('f-monto').value);
+    if (!(monto > 0)) {
+      ayudaMonto(formulario.tipo === 'ingreso' ? 'Escribe cuánto recibiste.' : 'Escribe cuánto fue el gasto.');
+      $('f-monto').focus();
+      return;
+    }
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test($('f-fecha').value) ? $('f-fecha').value : hoyISO();
+    const anterior = formulario.id ? estado.movimientos.find((m) => m.id === formulario.id) : null;
+    let fotoId = formulario.fotoIdAnterior;
+    let fotoABorrar = null;
+    let fotoAGuardar = null;
+    formulario.guardando = true;
+    $('btn-guardar').disabled = true;
+    try {
+      if (formulario.fotoNueva) {
+        fotoABorrar = formulario.fotoIdAnterior;
+        fotoId = nuevoId();
+        fotoAGuardar = { id: fotoId, tipo: formulario.fotoNueva.type || 'image/jpeg', datos: await formulario.fotoNueva.arrayBuffer() };
+      } else if (formulario.fotoQuitada) {
+        fotoABorrar = formulario.fotoIdAnterior;
+        fotoId = null;
+      }
+      const mov = {
+        id: formulario.id || nuevoId(),
+        tipo: formulario.tipo,
+        monto,
+        concepto: $('f-concepto').value.trim(),
+        categoria: categoriaElegida(),
+        fecha,
+        fotoId,
+        creado: anterior ? anterior.creado : Date.now(),
+        actualizado: Date.now(),
+      };
+      await transaccion(['movimientos', 'fotos'], 'readwrite', (t) => {
+        if (fotoAGuardar) t.objectStore('fotos').put(fotoAGuardar);
+        if (fotoABorrar) t.objectStore('fotos').delete(fotoABorrar);
+        t.objectStore('movimientos').put(mov);
+      });
+      const i = estado.movimientos.findIndex((m) => m.id === mov.id);
+      if (i >= 0) estado.movimientos[i] = mov; else estado.movimientos.push(mov);
+      estado.mes = mesDe(mov.fecha);
+      estado.dia = mov.fecha;
+      estado.categoria = null;
+      estado.pestana = 'todos';
+      cerrarMovimiento();
+      pintar();
+      avisar(anterior ? 'Cambios guardados' : (mov.tipo === 'ingreso' ? 'Ingreso guardado' : 'Gasto guardado'));
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch (e) {
+      formulario.guardando = false;
+      $('btn-guardar').disabled = false;
+      ayudaMonto('No se pudo guardar. Puede que el teléfono no tenga espacio; inténtalo de nuevo.');
+      $('hoja-mov').scrollTop = 0;
+    }
+  });
+
+  $('btn-eliminar').addEventListener('click', async () => {
+    const mov = estado.movimientos.find((m) => m.id === formulario.id);
+    if (!mov) return;
+    const nombre = mov.tipo === 'ingreso' ? 'ingreso' : 'gasto';
+    const si = await confirmar(`¿Eliminar este ${nombre}?`, `${mov.concepto || categoriaDe(mov).nombre} · ${dinero(mov.monto)}. También se borra su foto. No se puede deshacer.`, 'Eliminar');
+    if (!si) return;
+    try {
+      await transaccion(['movimientos', 'fotos'], 'readwrite', (t) => {
+        t.objectStore('movimientos').delete(mov.id);
+        if (mov.fotoId) t.objectStore('fotos').delete(mov.fotoId);
+      });
+      estado.movimientos = estado.movimientos.filter((m) => m.id !== mov.id);
+      cerrarMovimiento();
+      pintar();
+      avisar(`${mayuscula(nombre)} eliminado`);
+    } catch (e) {
+      avisar('No se pudo eliminar. Inténtalo de nuevo.');
+    }
+  });
+
+  // ---------- Enviar el respaldo (WhatsApp, correo, Mensajes…) ----------
+  const puedeCompartirArchivos = (archivo) => {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [archivo] })); } catch (e) { return false; }
+  };
+  function descargar(archivo) {
+    const url = URL.createObjectURL(archivo);
+    const enlace = crear('a', { href: url, download: archivo.name });
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function enviarRespaldo() {
+    const blob = formulario.blob;
+    if (!blob) return;
+    const fecha = $('f-fecha').value || hoyISO();
+    const archivo = new File([blob], `respaldo-${fecha}.jpg`, { type: blob.type || 'image/jpeg' });
+    const monto = leerMonto($('f-monto').value);
+    const texto = [
+      formulario.tipo === 'ingreso' ? 'Respaldo de ingreso' : 'Respaldo de pago',
+      $('f-concepto').value.trim(),
+      monto > 0 ? dinero(monto) : '',
+      fechaLarga(fecha),
+    ].filter(Boolean).join(' · ');
+    if (puedeCompartirArchivos(archivo)) {
+      try { await navigator.share({ files: [archivo], text: texto }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    descargar(archivo);
+    avisar('Se descargó la foto. Adjúntala en WhatsApp o en tu correo.');
+  }
+  $('btn-foto-enviar').addEventListener('click', enviarRespaldo);
+  $('btn-visor-enviar').addEventListener('click', enviarRespaldo);
+
+  // ---------- Visor de la foto ----------
+  function abrirVisor() {
+    if (!formulario.blob || !formulario.url) return;
+    $('visor-img').src = formulario.url;
+    $('hoja-mov').inert = true;
+    $('visor').hidden = false;
+    $('btn-visor-cerrar').focus();
+  }
+  function cerrarVisor() {
+    $('visor').hidden = true;
+    $('hoja-mov').inert = false;
+    $('visor-img').removeAttribute('src');
+    $('btn-foto-ver2').focus();
+  }
+  $('btn-foto-ver').addEventListener('click', abrirVisor);
+  $('btn-foto-ver2').addEventListener('click', abrirVisor);
+  $('btn-visor-cerrar').addEventListener('click', cerrarVisor);
+
+  // ---------- Categorías propias ----------
+  const iconos = $('cat-iconos');
+  DIBUJOS.forEach((d, i) => {
+    iconos.append(crear('label', null, [
+      crear('input', { type: 'radio', name: 'cat-dibujo', value: d, id: `cat-dibujo-${i}`, class: 'vh', 'aria-label': `Dibujo ${d}` }),
+      crear('span', { 'aria-hidden': 'true', text: d }),
+    ]));
+  });
+  // El nombre siempre empieza con mayúscula, y sin espacios de más.
+  const nombreLimpio = (texto) => mayuscula(String(texto).replace(/\s+/g, ' ').trim());
+  $('cat-nombre').addEventListener('input', () => {
+    const campo = $('cat-nombre');
+    const arreglado = mayuscula(campo.value.replace(/^\s+/, ''));
+    if (arreglado !== campo.value) campo.value = arreglado;
+    $('cat-ayuda').textContent = '';
+    $('cat-ayuda').classList.remove('error');
+  });
+  function abrirNuevaCategoria() {
+    $('cat-titulo').textContent = formulario.tipo === 'ingreso' ? 'Nueva categoría de ingresos' : 'Nueva categoría de gastos';
+    $('cat-nombre').value = '';
+    $('cat-ayuda').textContent = '';
+    $('cat-ayuda').classList.remove('error');
+    $('cat-dibujo-0').checked = true;
+    $('hoja-mov').inert = true;
+    $('velo-cat').hidden = false;
+    $('velo-cat').scrollTop = 0;
+    $('cat-nombre').focus();
+  }
+  function cerrarNuevaCategoria() {
+    $('velo-cat').hidden = true;
+    $('hoja-mov').inert = false;
+    const boton = $('btn-cat-nueva');
+    if (boton) boton.focus();
+  }
+  $('cat-cancelar').addEventListener('click', cerrarNuevaCategoria);
+  $('form-cat').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const ayuda = $('cat-ayuda');
+    const nombre = nombreLimpio($('cat-nombre').value);
+    const error = (texto) => { ayuda.classList.add('error'); ayuda.textContent = texto; $('cat-nombre').focus(); };
+    if (!nombre) { error('Escribe un nombre para la categoría.'); return; }
+    const tipo = formulario.tipo;
+    if (categoriasDe(tipo).some((c) => c.nombre.toLocaleLowerCase('es') === nombre.toLocaleLowerCase('es'))) { error('Ya tienes una categoría con ese nombre.'); return; }
+    const elegido = iconos.querySelector('input:checked');
+    const propiasDelTipo = estado.categoriasPropias.filter((c) => c.tipo === tipo).length;
+    const categoria = {
+      id: nuevoId(),
+      tipo,
+      nombre,
+      dibujo: elegido ? elegido.value : DIBUJOS[0],
+      tono: tipo === 'ingreso' ? 'ingreso' : TONOS_PROPIOS[propiasDelTipo % TONOS_PROPIOS.length],
+      creado: Date.now(),
+    };
+    try {
+      await transaccion(['categorias'], 'readwrite', (t) => { t.objectStore('categorias').put(categoria); });
+      estado.categoriasPropias.push(categoria);
+      pintarChips(tipo, categoria.id);
+      cerrarNuevaCategoria();
+      avisar(`Categoría «${nombre}» creada`);
+    } catch (e) {
+      error('No se pudo crear la categoría. Inténtalo de nuevo.');
+    }
+  });
+
+  function pintarMisCategorias() {
+    const lista = estado.categoriasPropias.slice().sort((a, b) => a.creado - b.creado);
+    $('a-cats-vacio').hidden = lista.length > 0;
+    $('a-cats').replaceChildren(...lista.map((c) => {
+      const borrar = crear('button', { type: 'button', class: 'boton-texto', text: 'Eliminar', 'aria-label': `Eliminar la categoría ${c.nombre}` });
+      borrar.addEventListener('click', async () => {
+        const usos = estado.movimientos.filter((m) => m.categoria === c.id).length;
+        const si = await confirmar(`¿Eliminar «${c.nombre}»?`, usos > 0 ? `${plural(usos, 'movimiento anotado', 'movimientos anotados')} con esta categoría pasará${usos === 1 ? '' : 'n'} a «Otros». No se borra ningún gasto ni ingreso.` : 'No hay nada anotado con esta categoría.', 'Eliminar');
+        if (!si) return;
+        try {
+          await transaccion(['categorias'], 'readwrite', (t) => { t.objectStore('categorias').delete(c.id); });
+          estado.categoriasPropias = estado.categoriasPropias.filter((x) => x.id !== c.id);
+          pintarMisCategorias();
+        } catch (e) {
+          avisar('No se pudo eliminar. Inténtalo de nuevo.');
+        }
+      });
+      return crear('li', null, [
+        circulo(c),
+        crear('span', null, [crear('strong', { text: c.nombre }), crear('small', { text: c.tipo === 'ingreso' ? 'Ingresos' : 'Gastos' })]),
+        borrar,
+      ]);
+    }));
+  }
+
+  // ---------- Ajustes y copia de seguridad ----------
+  $('btn-ajustes').addEventListener('click', () => {
+    $('a-copia-ayuda').textContent = '';
+    $('a-copia-ayuda').classList.remove('error');
+    pintarMisCategorias();
+    abrirHoja($('hoja-ajustes'));
+  });
+  $('btn-ajustes-cerrar').addEventListener('click', () => { cerrarHoja($('hoja-ajustes')); pintar(); });
+
+  const aBase64 = (datos) => new Promise((ok, mal) => {
+    const lector = new FileReader();
+    lector.onload = () => ok(String(lector.result).split(',')[1] || '');
+    lector.onerror = () => mal(lector.error);
+    lector.readAsDataURL(new Blob([datos]));
+  });
+  const deBase64 = (b64) => {
+    const binario = atob(b64);
+    const bytes = new Uint8Array(binario.length);
+    for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+    return bytes.buffer;
+  };
+
+  $('btn-exportar').addEventListener('click', async () => {
+    const ayuda = $('a-copia-ayuda');
+    ayuda.classList.remove('error');
+    ayuda.textContent = 'Preparando la copia…';
+    try {
+      const fotos = await leerTodo('fotos');
+      const fotosTexto = [];
+      for (const f of fotos) fotosTexto.push({ id: f.id, tipo: f.tipo, b64: await aBase64(f.datos) });
+      const contenido = JSON.stringify({ app: 'mis-gastos', version: 2, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: estado.categoriasPropias, fotos: fotosTexto });
+      const archivo = new File([contenido], `mis-gastos-copia-${hoyISO()}.json`, { type: 'application/json' });
+      let cancelado = false;
+      let compartido = false;
+      if (puedeCompartirArchivos(archivo)) {
+        try { await navigator.share({ files: [archivo] }); compartido = true; }
+        catch (e) { cancelado = !!(e && e.name === 'AbortError'); }
+      }
+      if (!compartido && !cancelado) descargar(archivo);
+      ayuda.textContent = cancelado
+        ? 'No se guardó la copia.'
+        : `Copia lista: ${plural(estado.movimientos.length, 'movimiento', 'movimientos')} y ${plural(fotos.length, 'foto', 'fotos')}. Guárdala en Archivos o envíatela por correo.`;
+    } catch (e) {
+      ayuda.classList.add('error');
+      ayuda.textContent = 'No se pudo preparar la copia. Inténtalo de nuevo.';
+    }
+  });
+
+  $('a-importar').addEventListener('change', async () => {
+    const archivo = $('a-importar').files && $('a-importar').files[0];
+    $('a-importar').value = '';
+    if (!archivo) return;
+    const ayuda = $('a-copia-ayuda');
+    ayuda.classList.remove('error');
+    ayuda.textContent = 'Leyendo la copia…';
+    try {
+      const datos = JSON.parse(await archivo.text());
+      if (!datos || datos.app !== 'mis-gastos' || !Array.isArray(datos.movimientos)) throw new Error('formato');
+      const fotos = [];
+      const idsFotos = new Set();
+      for (const f of Array.isArray(datos.fotos) ? datos.fotos : []) {
+        if (!f || typeof f.id !== 'string' || typeof f.b64 !== 'string') continue;
+        fotos.push({ id: f.id, tipo: typeof f.tipo === 'string' && f.tipo.startsWith('image/') ? f.tipo : 'image/jpeg', datos: deBase64(f.b64) });
+        idsFotos.add(f.id);
+      }
+      const categorias = [];
+      for (const c of Array.isArray(datos.categorias) ? datos.categorias : []) {
+        if (!c || typeof c.id !== 'string' || typeof c.nombre !== 'string' || !nombreLimpio(c.nombre)) continue;
+        if (CATEGORIAS_FIJAS.some((f) => f.id === c.id)) continue;
+        const tipo = c.tipo === 'ingreso' ? 'ingreso' : 'gasto';
+        categorias.push({
+          id: c.id,
+          tipo,
+          nombre: nombreLimpio(c.nombre).slice(0, 24),
+          dibujo: typeof c.dibujo === 'string' && c.dibujo.length <= 16 ? c.dibujo : DIBUJOS[0],
+          tono: tipo === 'ingreso' ? 'ingreso' : (/^[1-7]$/.test(String(c.tono)) ? String(c.tono) : '1'),
+          creado: Number(c.creado) || Date.now(),
+        });
+      }
+      const yaGuardadas = new Set((await leerTodo('fotos')).map((f) => f.id));
+      const movimientos = [];
+      for (const m of datos.movimientos) {
+        if (!m || typeof m.id !== 'string' || !(Number(m.monto) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(m.fecha)) continue;
+        const tipo = m.tipo === 'ingreso' ? 'ingreso' : 'gasto';
+        movimientos.push({
+          id: m.id,
+          tipo,
+          monto: Math.round(Number(m.monto)),
+          concepto: typeof m.concepto === 'string' ? m.concepto.slice(0, 80) : '',
+          categoria: typeof m.categoria === 'string' ? m.categoria : ID_OTROS[tipo],
+          fecha: m.fecha,
+          fotoId: typeof m.fotoId === 'string' && (idsFotos.has(m.fotoId) || yaGuardadas.has(m.fotoId)) ? m.fotoId : null,
+          creado: Number(m.creado) || Date.now(),
+          actualizado: Number(m.actualizado) || Date.now(),
+        });
+      }
+      if (movimientos.length === 0) throw new Error('vacía');
+      await transaccion(['movimientos', 'fotos', 'categorias'], 'readwrite', (t) => {
+        for (const f of fotos) t.objectStore('fotos').put(f);
+        for (const c of categorias) t.objectStore('categorias').put(c);
+        for (const m of movimientos) t.objectStore('movimientos').put(m);
+      });
+      estado.movimientos = await leerTodo('movimientos');
+      estado.categoriasPropias = await leerTodo('categorias');
+      pintarMisCategorias();
+      ayuda.textContent = `Listo: se recuperaron ${plural(movimientos.length, 'movimiento', 'movimientos')}.`;
+    } catch (e) {
+      ayuda.classList.add('error');
+      ayuda.textContent = 'Ese archivo no es una copia de Mis gastos, o está dañado.';
+    }
+  });
+
+  // ---------- Aviso para ponerla en la pantalla de inicio ----------
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const instalada = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  let avisoVisto = false;
+  try { avisoVisto = localStorage.getItem(CLAVE_AVISO) === '1'; } catch (e) { /* sin memoria */ }
+  if (esIOS && !instalada && !avisoVisto) $('aviso-instalar').hidden = false;
+  $('btn-aviso-ok').addEventListener('click', () => {
+    $('aviso-instalar').hidden = true;
+    try { localStorage.setItem(CLAVE_AVISO, '1'); } catch (e) { /* sin memoria */ }
+  });
+
+  // Cerrar con la tecla Escape (teclado externo).
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    if (!$('confirmar').hidden) cerrarConfirmar(false);
+    else if (!$('velo-cat').hidden) cerrarNuevaCategoria();
+    else if (!$('visor').hidden) cerrarVisor();
+    else if (!$('hoja-mov').hidden) cerrarMovimiento();
+    else if (!$('hoja-ajustes').hidden) { cerrarHoja($('hoja-ajustes')); pintar(); }
+  });
+
+  // ---------- Arranque ----------
+  pintar();
+  abrirBD()
+    .then(async (base) => {
+      bd = base;
+      estado.movimientos = await leerTodo('movimientos');
+      estado.categoriasPropias = await leerTodo('categorias');
+      pintar();
+    })
+    .catch(() => {
+      $('aviso-error').hidden = false;
+      $('btn-agregar').disabled = true;
+    });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>
