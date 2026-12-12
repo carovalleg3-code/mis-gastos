@@ -408,12 +408,12 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
   width: 100%;
   max-width: 520px;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
   background: var(--tarjeta);
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -6px 28px rgba(27, 31, 46, .10);
-  padding: 8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  padding: 8px calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
 }
 .nav-boton {
   display: flex;
@@ -429,6 +429,7 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
   font-size: var(--t-mini);
   font-weight: 800;
 }
+.nav-boton { padding: 0; letter-spacing: -.01em; }
 .nav-boton svg { width: 26px; height: 26px; }
 .nav-boton[aria-current="page"] { color: var(--acento); }
 .nav-mas { color: var(--acento); }
@@ -463,6 +464,7 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
 }
 .boton svg { width: 22px; height: 22px; flex: none; stroke-width: 2.4; }
 .boton.secundario { background: var(--tarjeta); border-color: var(--tarjeta); color: var(--acento); font-size: var(--t-base); box-shadow: var(--sombra); }
+.boton.plano { background: transparent; border-color: transparent; color: var(--acento); font-size: var(--t-base); }
 .boton.peligro { background: transparent; border-color: transparent; color: var(--peligro); font-size: var(--t-base); }
 .boton.peligro-lleno { background: var(--peligro); border-color: var(--peligro); color: var(--panel); font-size: var(--t-base); }
 .boton:disabled { opacity: .55; }
@@ -505,6 +507,85 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
 }
 .segmento input:checked + span { background: var(--tarjeta); color: var(--tinta); box-shadow: var(--sombra); }
 .segmento input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+.segmento.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: rgba(27, 31, 46, .06); }
+.segmento.tres span { min-height: 44px; border-radius: 14px; font-size: var(--t-chico); }
+@media (prefers-color-scheme: dark) { .segmento.tres { background: rgba(255, 255, 255, .06); } }
+
+/* Lista desplegable (categoría, día, periodo…) */
+.selector {
+  padding-right: 46px;
+  font-size: var(--t-base);
+  font-weight: 700;
+  color: var(--tinta);
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238089A0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 20px;
+}
+
+/* Sugerencias al escribir en qué se gastó */
+.sugerencias { display: flex; flex-wrap: wrap; gap: 8px; }
+.sugerencias button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 14px 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acento-tenue);
+  color: var(--tinta);
+  font-size: var(--t-chico);
+  font-weight: 700;
+  text-align: left;
+}
+.sugerencias button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Casilla grande (se repite cada mes) */
+.marca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+.marca input { width: 28px; height: 28px; accent-color: var(--acento); }
+.marca strong { display: block; font-weight: 800; }
+.marca small { display: block; font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
+.nota-fijo { padding: 12px 16px; border-radius: 16px; background: var(--acento-tenue); font-size: var(--t-chico); font-weight: 700; }
+
+/* Historial: buscador y filtros */
+.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filtro { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.filtro label { padding: 0 4px; font-size: var(--t-mini); font-weight: 700; color: var(--tinta-suave); }
+.filtro .entrada { min-height: 52px; padding-top: 8px; padding-bottom: 8px; padding-left: 14px; border-radius: 16px; font-size: var(--t-chico); }
+.filtro input.entrada { font-weight: 700; }
+.h-resumen { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; }
+.h-resumen strong { font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; }
+.h-resumen span { font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
+.h-resumen .ingreso { color: var(--bien); }
+.h-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.h-acciones .boton { min-height: 52px; font-size: var(--t-chico); padding: 8px 10px; }
+.h-acciones .boton:only-child { grid-column: 1 / -1; }
+
+/* Por pagar (gastos fijos) */
+.fila-meta .vencido { color: var(--peligro); font-weight: 800; }
+.pastilla.accion { padding: 3px 11px; background: var(--acento); color: var(--sobre-acento); }
+.pastilla.listo { background: color-mix(in srgb, var(--bien) 14%, var(--tarjeta)); color: var(--bien); }
+.fijos-listo { display: flex; align-items: center; gap: 10px; padding: 16px 18px; font-weight: 800; }
+.fijos-listo svg { width: 24px; height: 24px; flex: none; stroke-width: 2.6; color: var(--bien); }
+.seccion-cabecera small { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); white-space: nowrap; }
+.mis-cats .boton-texto.editar { color: var(--acento); }
+
+.aviso-botones { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0 -8px -8px; }
+.aviso .aviso-botones .boton-texto { margin: 0; }
+.boton-texto.suave { color: var(--tinta-suave); }
+.hoja-encima { z-index: 30; }
 
 .campo { display: flex; flex-direction: column; gap: 10px; }
 .campo > label, .campo > .rotulo { font-weight: 800; font-size: var(--t-base); }
@@ -651,7 +732,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   background: linear-gradient(to bottom, transparent, var(--panel) 30%);
 }
 /* Eliminar va debajo de Editar y Compartir: aparece al llegar al final. */
-#btn-det-eliminar { position: relative; margin: calc(-10px - max(10px, env(safe-area-inset-bottom))) 0 calc(14px + env(safe-area-inset-bottom)); }
+.det-otras { position: relative; display: flex; flex-direction: column; margin: calc(-10px - max(10px, env(safe-area-inset-bottom))) 0 calc(14px + env(safe-area-inset-bottom)); }
 .det-acciones .boton { font-size: var(--t-base); padding: 12px 10px; }
 
 .bloque { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
@@ -719,6 +800,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 #campo-emoji { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
 .cat-nombre-fila { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .buscador { position: relative; }
+.buscador input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-left: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238089A0' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
 .buscador svg { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--tinta-suave); pointer-events: none; }
 .buscador input {
   width: 100%;
@@ -811,9 +893,6 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   <div class="cima">
     <header class="cabecera">
       <h1>Mis gastos</h1>
-      <button type="button" class="redondo" id="btn-ajustes" aria-label="Ajustes">
-        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-      </button>
     </header>
 
     <div class="aviso error" id="aviso-error" role="alert" hidden>
@@ -825,7 +904,15 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <button type="button" class="boton-texto" id="btn-aviso-ok">Entendido</button>
     </div>
 
-    <nav class="mes" aria-label="Cambiar de mes">
+    <div class="aviso" id="aviso-copia" hidden>
+      <p id="aviso-copia-texto"></p>
+      <div class="aviso-botones">
+        <button type="button" class="boton-texto" id="btn-copia-ir">Guardar una copia</button>
+        <button type="button" class="boton-texto suave" id="btn-copia-despues">Después</button>
+      </div>
+    </div>
+
+    <nav class="mes" id="nav-mes" aria-label="Cambiar de mes">
       <button type="button" class="redondo" id="mes-ant" aria-label="Mes anterior">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
@@ -835,6 +922,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       </button>
     </nav>
     <button type="button" class="boton-texto volver-hoy" id="mes-hoy" hidden>Volver a este mes</button>
+
+    <div class="segmento tres" id="ver-ambito" role="radiogroup" aria-label="Qué movimientos ver">
+      <label><input class="vh" type="radio" name="ver-ambito" value="todo" checked><span>Todo</span></label>
+      <label><input class="vh" type="radio" name="ver-ambito" value="personal"><span>Personal</span></label>
+      <label><input class="vh" type="radio" name="ver-ambito" value="consultorio"><span>Consultorio</span></label>
+    </div>
   </div>
 
   <main class="panel" id="contenido"></main>
@@ -846,6 +939,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9.500h12V10"/></svg>
       Resumen
     </button>
+    <button type="button" class="nav-boton" id="nav-historial">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>
+      Historial
+    </button>
     <button type="button" class="nav-boton nav-mas" id="btn-agregar" aria-label="Agregar un gasto o un ingreso">
       <span class="mas"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
       Agregar
@@ -853,6 +950,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     <button type="button" class="nav-boton" id="nav-calendario">
       <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>
       Calendario
+    </button>
+    <button type="button" class="nav-boton" id="nav-ajustes">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      Más
     </button>
   </div>
 </nav>
@@ -884,6 +985,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     <div class="campo">
       <label for="f-concepto"><span id="f-concepto-rotulo">¿En qué se gastó?</span> <span class="opcional">(opcional)</span></label>
       <input class="entrada" id="f-concepto" name="concepto" type="text" maxlength="80" placeholder="Ej.: luz, farmacia, mercado" enterkeyhint="done">
+      <div class="sugerencias" id="f-sugerencias" role="group" aria-label="Usados antes" hidden></div>
     </div>
 
     <div class="campo" role="radiogroup" aria-labelledby="f-cat-rotulo">
@@ -891,10 +993,24 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <div class="chips" id="f-chips"></div>
     </div>
 
+    <div class="campo" role="radiogroup" aria-labelledby="f-ambito-rotulo">
+      <span class="rotulo" id="f-ambito-rotulo">¿Personal o del consultorio?</span>
+      <div class="segmento">
+        <label><input class="vh" type="radio" name="ambito" value="personal" id="f-ambito-personal" checked><span>Personal</span></label>
+        <label><input class="vh" type="radio" name="ambito" value="consultorio" id="f-ambito-consultorio"><span>Consultorio</span></label>
+      </div>
+    </div>
+
     <div class="campo">
       <label for="f-fecha">Fecha</label>
       <input class="entrada" id="f-fecha" name="fecha" type="date" required>
     </div>
+
+    <label class="marca" id="f-fijo-caja">
+      <input type="checkbox" id="f-fijo">
+      <span><strong>Se repite cada mes</strong><small>Aparecerá cada mes en «Por pagar», para que no se te olvide.</small></span>
+    </label>
+    <p class="nota-fijo" id="f-fijo-nota" hidden></p>
 
     <div class="campo">
       <span class="rotulo" id="f-foto-rotulo">Respaldo de pago <span class="opcional">(opcional)</span></span>
@@ -960,7 +1076,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         Compartir
       </button>
     </div>
-    <button type="button" class="boton peligro" id="btn-det-eliminar">Eliminar este gasto</button>
+    <div class="det-otras">
+      <button type="button" class="boton plano" id="btn-det-repetir">Repetir este gasto</button>
+      <button type="button" class="boton peligro" id="btn-det-eliminar">Eliminar este gasto</button>
+    </div>
   </div>
 </section>
 
@@ -968,10 +1087,17 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 <section class="hoja" id="hoja-ajustes" role="dialog" aria-modal="true" aria-labelledby="hoja-ajustes-titulo" hidden>
   <div class="hoja-dentro">
     <div class="hoja-cabecera">
-      <h2 id="hoja-ajustes-titulo">Ajustes</h2>
-      <button type="button" class="redondo" id="btn-ajustes-cerrar" aria-label="Cerrar ajustes">
+      <h2 id="hoja-ajustes-titulo">Más</h2>
+      <button type="button" class="redondo" id="btn-ajustes-cerrar" aria-label="Cerrar">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
+    </div>
+
+    <div class="tarjeta bloque">
+      <h3>Gastos fijos</h3>
+      <p id="a-fijos-vacio">Anota aquí lo que pagas todos los meses (arriendo, servicios, seguros…). Cada mes aparecerán en «Por pagar» hasta que anotes el pago.</p>
+      <ul class="mis-cats" id="a-fijos"></ul>
+      <button type="button" class="boton secundario" id="btn-fijo-nuevo">Agregar un gasto fijo</button>
     </div>
 
     <div class="tarjeta bloque">
@@ -980,17 +1106,68 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <ul class="mis-cats" id="a-cats"></ul>
     </div>
 
-    <div class="tarjeta bloque">
+    <div class="tarjeta bloque" id="bloque-copia">
       <h3>Copia de seguridad</h3>
       <p>Tus datos y fotos se guardan solo en este teléfono. Guarda una copia de vez en cuando, por si cambias de teléfono o se borra la app.</p>
       <button type="button" class="boton secundario" id="btn-exportar">Guardar una copia</button>
       <input class="vh" id="a-importar" type="file" accept=".json,application/json">
       <label class="boton secundario" for="a-importar" style="cursor:pointer">Recuperar una copia</label>
       <p class="ayuda" id="a-copia-ayuda" aria-live="polite"></p>
+      <p class="ayuda" id="a-copia-ultima"></p>
     </div>
 
     <p class="nota">Todos los valores están en pesos colombianos.</p>
   </div>
+</section>
+
+<!-- Hoja: gasto fijo (nuevo / editar) -->
+<section class="hoja hoja-encima" id="hoja-fijo" role="dialog" aria-modal="true" aria-labelledby="fijo-titulo" hidden>
+  <form class="hoja-dentro" id="form-fijo" novalidate autocomplete="off">
+    <div class="hoja-cabecera">
+      <h2 id="fijo-titulo">Nuevo gasto fijo</h2>
+      <button type="button" class="redondo" id="fijo-cancelar" aria-label="Cancelar y cerrar">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="campo">
+      <label for="fijo-nombre">¿Qué pagas cada mes?</label>
+      <input class="entrada" id="fijo-nombre" type="text" maxlength="80" placeholder="Ej.: Arriendo del consultorio" aria-describedby="fijo-ayuda" enterkeyhint="next">
+      <p class="ayuda" id="fijo-ayuda" aria-live="polite"></p>
+    </div>
+
+    <div class="campo">
+      <label for="fijo-monto">Valor de siempre <span class="opcional">(opcional)</span></label>
+      <div class="monto-caja">
+        <span class="monto-simbolo" aria-hidden="true">$</span>
+        <input id="fijo-monto" type="text" inputmode="numeric" placeholder="0" enterkeyhint="done">
+      </div>
+      <p class="ayuda">Si cambia cada mes, déjalo vacío; lo escribes al anotar el pago.</p>
+    </div>
+
+    <div class="campo">
+      <label for="fijo-categoria">Categoría</label>
+      <select class="entrada selector" id="fijo-categoria"></select>
+    </div>
+
+    <div class="campo">
+      <label for="fijo-dia">Día de pago</label>
+      <select class="entrada selector" id="fijo-dia"></select>
+    </div>
+
+    <div class="campo" role="radiogroup" aria-labelledby="fijo-ambito-rotulo">
+      <span class="rotulo" id="fijo-ambito-rotulo">¿Personal o del consultorio?</span>
+      <div class="segmento">
+        <label><input class="vh" type="radio" name="fijo-ambito" value="personal" id="fijo-ambito-personal" checked><span>Personal</span></label>
+        <label><input class="vh" type="radio" name="fijo-ambito" value="consultorio" id="fijo-ambito-consultorio"><span>Consultorio</span></label>
+      </div>
+    </div>
+
+    <div class="acciones-finales">
+      <button type="submit" class="boton" id="fijo-guardar">Guardar gasto fijo</button>
+      <button type="button" class="boton peligro" id="fijo-eliminar" hidden>Eliminar este gasto fijo</button>
+    </div>
+  </form>
 </section>
 
 <!-- Visor de la foto -->
@@ -1110,16 +1287,19 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   function abrirBD() {
     return new Promise((ok, mal) => {
       let pedido;
-      try { pedido = indexedDB.open('mis-gastos', 1); } catch (e) { mal(e); return; }
+      try { pedido = indexedDB.open('mis-gastos', 2); } catch (e) { mal(e); return; }
       pedido.onupgradeneeded = () => {
         const b = pedido.result;
-        for (const almacen of ['movimientos', 'fotos', 'categorias']) {
+        for (const almacen of ['movimientos', 'fotos', 'categorias', 'fijos']) {
           if (!b.objectStoreNames.contains(almacen)) b.createObjectStore(almacen, { keyPath: 'id' });
         }
       };
-      pedido.onsuccess = () => ok(pedido.result);
+      pedido.onsuccess = () => {
+        // Si otra ventana trae una versión más nueva de la app, esta se recarga para no estorbar.
+        pedido.result.onversionchange = () => { pedido.result.close(); location.reload(); };
+        ok(pedido.result);
+      };
       pedido.onerror = () => mal(pedido.error);
-      pedido.onblocked = () => mal(new Error('bloqueada'));
     });
   }
   // Ejecuta varias operaciones en una sola transacción; termina cuando todo quedó escrito.
@@ -1144,13 +1324,16 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   const estado = {
     movimientos: [],
     categoriasPropias: [],
-    vista: 'resumen',     // 'resumen' | 'calendario'
+    fijos: [],            // gastos que se repiten cada mes
+    vista: 'resumen',     // 'resumen' | 'historial' | 'calendario'
+    ambito: 'todo',       // 'todo' | 'personal' | 'consultorio'
+    verPagados: false,    // mostrar los gastos fijos ya pagados del mes
     mes: mesDe(hoyISO()),
     dia: hoyISO(),        // día elegido en el calendario
     categoria: null,      // categoría elegida en la gráfica
     pestana: 'todos',     // 'todos' | 'gastos' | 'ingresos' | 'sin'
   };
-  const formulario = { id: null, tipo: 'gasto', fotoIdAnterior: null, fotoNueva: null, fotoQuitada: false, blob: null, url: null, guardando: false };
+  const formulario = { id: null, tipo: 'gasto', fijoId: null, fotoIdAnterior: null, fotoNueva: null, fotoQuitada: false, blob: null, url: null, guardando: false };
 
   const categoriasDe = (tipo) => {
     const fijas = CATEGORIAS_FIJAS.filter((c) => c.tipo === tipo);
@@ -1163,6 +1346,14 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const c = buscarCategoria(mov.categoria);
     return c && c.tipo === mov.tipo ? c : buscarCategoria(ID_OTROS[mov.tipo]);
   };
+
+  // Personal o consultorio. Lo anotado antes de existir esta opción cuenta como personal.
+  const ambitoDe = (cosa) => (cosa && cosa.ambito === 'consultorio' ? 'consultorio' : 'personal');
+  const NOMBRE_AMBITO = { personal: 'Personal', consultorio: 'Consultorio' };
+  const movimientosVisibles = () => (estado.ambito === 'todo' ? estado.movimientos : estado.movimientos.filter((m) => ambitoDe(m) === estado.ambito));
+  const categoriaDeFijo = (f) => { const c = buscarCategoria(f.categoria); return c && c.tipo === 'gasto' ? c : buscarCategoria(ID_OTROS.gasto); };
+  const fechaDeMarca = (marca) => { const d = new Date(marca); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
+  const sinTildes = (texto) => String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   // ---------- Ayudas de pantalla ----------
   function crear(etiqueta, atributos, hijos) {
@@ -1247,6 +1438,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       crear('span', { class: `fila-monto${esIngreso ? ' ingreso' : ''}`, text: `${esIngreso ? '+' : '−'}${dinero(m.monto)}` }),
       crear('span', { class: 'fila-meta' }, [
         crear('span', { text: m.concepto ? c.nombre : (esIngreso ? 'Ingreso' : 'Gasto') }),
+        estado.ambito === 'todo' && ambitoDe(m) === 'consultorio' ? crear('span', { text: '· Consultorio' }) : null,
         m.fotoId ? crear('span', { class: 'pastilla' }, [dibujoDeLineas(ICONO_CLIP), 'Con respaldo']) : null,
       ]),
     ]);
@@ -1308,7 +1500,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     // Tarjeta del mes: lo que queda en grande; gastos e ingresos debajo
     const queda = totalIngresos - totalGastos;
     const tarjeta = [
-      crear('span', { class: 'total-rotulo', text: `${queda >= 0 ? 'Te queda' : 'Gastaste de más'} en ${nombreMes}` }),
+      crear('span', { class: 'total-rotulo', text: `${queda >= 0 ? 'Te queda' : 'Gastaste de más'} en ${nombreMes}${estado.ambito === 'todo' ? '' : ` · ${NOMBRE_AMBITO[estado.ambito]}`}` }),
       crear('span', { class: 'total-cifra', text: dinero(Math.abs(queda)) }),
       crear('div', { class: 'total-pie' }, [
         crear('div', null, [crear('span', { text: 'Gastos' }), crear('strong', { text: dinero(totalGastos) })]),
@@ -1319,7 +1511,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       tarjeta.push(crear('span', { class: 'total-pista', text: 'Anota tus ingresos del mes para ver cuánto te queda de verdad.' }));
     }
     const mesAnterior = moverMes(estado.mes, -1);
-    const gastosAnterior = sumar(estado.movimientos.filter((m) => m.tipo === 'gasto' && mesDe(m.fecha) === mesAnterior));
+    const gastosAnterior = sumar(movimientosVisibles().filter((m) => m.tipo === 'gasto' && mesDe(m.fecha) === mesAnterior));
     if (totalGastos > 0 && gastosAnterior > 0) {
       const diferencia = totalGastos - gastosAnterior;
       const anterior = nombreDelMes(mesAnterior);
@@ -1329,9 +1521,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       }));
     }
     partes.push(crear('section', { class: 'total', 'aria-label': 'Resumen del mes' }, tarjeta));
+    partes.push(seccionFijos());
 
     if (delMes.length === 0) {
-      partes.push(tarjetaVacia('🧾', `Aún no hay nada anotado en ${nombreMes}`, 'Toca «Agregar» para anotar un gasto o un ingreso.'));
+      partes.push(tarjetaVacia('🧾', `Aún no hay nada anotado en ${nombreMes}${estado.ambito === 'todo' ? '' : ` (${NOMBRE_AMBITO[estado.ambito].toLowerCase()})`}`, 'Toca «Agregar» para anotar un gasto o un ingreso.'));
       return partes;
     }
 
@@ -1475,15 +1668,382 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     return [calendario, seccionDia];
   }
 
+  // ---------- Gastos fijos: lo que falta por pagar este mes ----------
+  const diasDelMes = (mes) => { const [a, m] = mes.split('-').map(Number); return new Date(a, m, 0).getDate(); };
+  const diaDelFijo = (f, mes) => Math.min(f.dia, diasDelMes(mes));
+  function anotarPagoFijo(f) {
+    const hoy = hoyISO();
+    abrirMovimiento(null, {
+      tipo: 'gasto',
+      monto: f.monto || 0,
+      concepto: f.nombre,
+      categoria: categoriaDeFijo(f).id,
+      ambito: ambitoDe(f),
+      fecha: estado.mes === mesDe(hoy) ? hoy : `${estado.mes}-${dos(diaDelFijo(f, estado.mes))}`,
+      fijoId: f.id,
+    });
+  }
+  function seccionFijos() {
+    const mes = estado.mes;
+    const hoy = hoyISO();
+    const fijos = estado.fijos
+      .filter((f) => mesDe(fechaDeMarca(f.creado)) <= mes && (estado.ambito === 'todo' || ambitoDe(f) === estado.ambito))
+      .sort((a, b) => a.dia - b.dia || a.creado - b.creado);
+    if (fijos.length === 0) return null;
+    // Cuenta como pagado si hay un gasto del mes enlazado al fijo, o uno con el mismo nombre.
+    const gastosDelMes = estado.movimientos.filter((m) => m.tipo === 'gasto' && mesDe(m.fecha) === mes);
+    const pendientes = [];
+    const pagos = [];
+    for (const f of fijos) {
+      const nombre = sinTildes(f.nombre.trim());
+      const pago = gastosDelMes.find((m) => m.fijoId === f.id) || gastosDelMes.find((m) => !m.fijoId && sinTildes((m.concepto || '').trim()) === nombre);
+      if (pago) pagos.push(pago); else pendientes.push(f);
+    }
+    const estadoDe = (f) => {
+      const dia = diaDelFijo(f, mes);
+      if (mes < mesDe(hoy)) return { texto: 'No se anotó el pago', vencido: true };
+      if (mes > mesDe(hoy)) return { texto: `Vence el ${dia}` };
+      const diaDeHoy = Number(hoy.slice(8));
+      if (dia < diaDeHoy) return { texto: `Venció el ${dia}`, vencido: true };
+      return { texto: dia === diaDeHoy ? 'Vence hoy' : `Vence el ${dia}` };
+    };
+    const nombreMes = nombreDelMes(mes);
+    const piezas = [
+      crear('div', { class: 'seccion-cabecera' }, [
+        crear('h2', { id: 'tit-fijos', text: `Por pagar en ${nombreMes}` }),
+        crear('small', { text: `${pagos.length} de ${fijos.length} pagados` }),
+      ]),
+    ];
+    if (pendientes.length > 0) {
+      piezas.push(crear('div', { class: 'tarjeta dia-lista' }, pendientes.map((f) => {
+        const c = categoriaDeFijo(f);
+        const e = estadoDe(f);
+        const fila = crear('button', { type: 'button', class: 'fila', 'aria-label': `${f.nombre}, ${e.texto.toLowerCase()}${f.monto ? `, ${dinero(f.monto)}` : ''}. Toca para anotar el pago` }, [
+          circulo(c),
+          crear('span', { class: 'fila-concepto', text: f.nombre }),
+          crear('span', { class: 'fila-monto', text: f.monto ? dinero(f.monto) : '' }),
+          crear('span', { class: 'fila-meta' }, [
+            crear('span', { class: e.vencido ? 'vencido' : null, text: e.texto }),
+            crear('span', { class: 'pastilla accion', text: 'Anotar pago' }),
+          ]),
+        ]);
+        fila.addEventListener('click', () => anotarPagoFijo(f));
+        return fila;
+      })));
+    } else {
+      piezas.push(crear('div', { class: 'tarjeta fijos-listo' }, [dibujoDeLineas('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), `Todo pagado en ${nombreMes}`]));
+    }
+    if (pagos.length > 0) {
+      const ver = crear('button', { type: 'button', class: 'boton-texto', 'aria-expanded': String(estado.verPagados), text: `${estado.verPagados ? 'Ocultar' : 'Ver'} ${plural(pagos.length, 'pago anotado', 'pagos anotados')}` });
+      ver.addEventListener('click', () => { estado.verPagados = !estado.verPagados; pintar(); });
+      piezas.push(ver);
+      if (estado.verPagados) piezas.push(crear('div', { class: 'tarjeta dia-lista' }, pagos.slice().sort(porFechaReciente).map(filaMovimiento)));
+    }
+    return crear('section', { class: 'seccion', 'aria-labelledby': 'tit-fijos' }, piezas);
+  }
+
+  // ---------- Vista: historial (buscar y filtrar todo lo anotado) ----------
+  const LIMITE_HISTORIAL = 150;
+  const historial = { texto: '', periodo: 'todo', tipo: 'todos', categoria: '', respaldo: 'todos', desde: '', hasta: '', limite: LIMITE_HISTORIAL, controles: null, resultados: null, campos: null };
+  const PERIODOS = [['todo', 'Todas las fechas'], ['mes', 'Este mes'], ['mes-pasado', 'El mes pasado'], ['anio', 'Este año'], ['anio-pasado', 'El año pasado'], ['fechas', 'Entre dos fechas']];
+  const TIPOS_HISTORIAL = [['todos', 'Gastos e ingresos'], ['gastos', 'Solo gastos'], ['ingresos', 'Solo ingresos']];
+  const RESPALDOS = [['todos', 'Todos'], ['con', 'Con respaldo'], ['sin', 'Sin respaldo']];
+  function rangoDelPeriodo() {
+    const mes = mesDe(hoyISO());
+    const anio = Number(mes.slice(0, 4));
+    switch (historial.periodo) {
+      case 'mes': return [`${mes}-01`, `${mes}-31`];
+      case 'mes-pasado': { const m = moverMes(mes, -1); return [`${m}-01`, `${m}-31`]; }
+      case 'anio': return [`${anio}-01-01`, `${anio}-12-31`];
+      case 'anio-pasado': return [`${anio - 1}-01-01`, `${anio - 1}-12-31`];
+      case 'fechas': return [historial.desde || '0000-01-01', historial.hasta || '9999-12-31'];
+      default: return null;
+    }
+  }
+  const hayFiltrosHistorial = () => !!(historial.texto.trim() || historial.periodo !== 'todo' || historial.tipo !== 'todos' || historial.categoria || historial.respaldo !== 'todos');
+  function filtrarHistorial() {
+    const rango = rangoDelPeriodo();
+    const partes = sinTildes(historial.texto).split(/\s+/).filter(Boolean);
+    return movimientosVisibles().filter((m) => {
+      if (rango && (m.fecha < rango[0] || m.fecha > rango[1])) return false;
+      if (historial.tipo === 'gastos' && m.tipo !== 'gasto') return false;
+      if (historial.tipo === 'ingresos' && m.tipo !== 'ingreso') return false;
+      if (historial.categoria && categoriaDe(m).id !== historial.categoria) return false;
+      if (historial.respaldo === 'con' && !m.fotoId) return false;
+      if (historial.respaldo === 'sin' && m.fotoId) return false;
+      if (partes.length === 0) return true;
+      // Se busca en el nombre, la categoría y el valor (con o sin puntos).
+      const texto = sinTildes(`${m.concepto || ''} ${categoriaDe(m).nombre} ${ambitoDe(m)} ${m.tipo}`);
+      const valor = String(m.monto);
+      return partes.every((p) => texto.includes(p) || (/\d/.test(p) && valor.includes(p.replace(/\D/g, ''))));
+    }).sort(porFechaReciente);
+  }
+  function descripcionHistorial() {
+    const partes = [PERIODOS.find((p) => p[0] === historial.periodo)[1]];
+    if (historial.periodo === 'fechas') partes[0] = `Del ${historial.desde || 'comienzo'} al ${historial.hasta || 'final'}`;
+    if (estado.ambito !== 'todo') partes.push(NOMBRE_AMBITO[estado.ambito]);
+    if (historial.tipo !== 'todos') partes.push(TIPOS_HISTORIAL.find((t) => t[0] === historial.tipo)[1]);
+    if (historial.categoria) { const c = buscarCategoria(historial.categoria); if (c) partes.push(`Categoría ${c.nombre}`); }
+    if (historial.respaldo !== 'todos') partes.push(RESPALDOS.find((r) => r[0] === historial.respaldo)[1]);
+    if (historial.texto.trim()) partes.push(`Búsqueda «${historial.texto.trim()}»`);
+    return partes.join(' · ');
+  }
+  function pintarResultadosHistorial() {
+    const lista = filtrarHistorial();
+    const gastos = sumar(lista.filter((m) => m.tipo === 'gasto'));
+    const ingresos = sumar(lista.filter((m) => m.tipo === 'ingreso'));
+    const piezas = [];
+    piezas.push(crear('div', { class: 'tarjeta h-resumen', role: 'status' }, [
+      crear('strong', { text: plural(lista.length, 'movimiento', 'movimientos') }),
+      gastos > 0 ? crear('span', { text: `Gastos −${dinero(gastos)}` }) : null,
+      ingresos > 0 ? crear('span', { class: 'ingreso', text: `Ingresos +${dinero(ingresos)}` }) : null,
+    ]));
+    const acciones = [];
+    if (lista.length > 0) {
+      const excel = crear('button', { type: 'button', class: 'boton secundario', id: 'btn-excel' }, [dibujoDeLineas('<path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19.500h14"/>'), 'Pasar a Excel']);
+      excel.addEventListener('click', () => exportarExcel(lista));
+      acciones.push(excel);
+    }
+    if (hayFiltrosHistorial()) {
+      const quitar = crear('button', { type: 'button', class: 'boton secundario', id: 'btn-quitar-filtros', text: 'Quitar filtros' });
+      quitar.addEventListener('click', () => {
+        Object.assign(historial, { texto: '', periodo: 'todo', tipo: 'todos', categoria: '', respaldo: 'todos', desde: '', hasta: '', limite: LIMITE_HISTORIAL });
+        ponerValoresHistorial();
+        pintarResultadosHistorial();
+      });
+      acciones.push(quitar);
+    }
+    if (acciones.length) piezas.push(crear('div', { class: 'h-acciones' }, acciones));
+
+    const anioDeHoy = hoyISO().slice(0, 4);
+    const dias = [];
+    for (const m of lista.slice(0, historial.limite)) {
+      let dia = dias[dias.length - 1];
+      if (!dia || dia.fecha !== m.fecha) { dia = { fecha: m.fecha, movimientos: [] }; dias.push(dia); }
+      dia.movimientos.push(m);
+    }
+    for (const dia of dias) {
+      piezas.push(crear('div', { class: 'dia' }, [
+        crear('h3', { class: 'dia-titulo', text: `${mayuscula(fechaLarga(dia.fecha))}${dia.fecha.startsWith(anioDeHoy) ? '' : ` de ${dia.fecha.slice(0, 4)}`}` }),
+        crear('div', { class: 'tarjeta dia-lista' }, dia.movimientos.map(filaMovimiento)),
+      ]));
+    }
+    if (lista.length > historial.limite) {
+      const mas = crear('button', { type: 'button', class: 'boton secundario', text: `Mostrar más (faltan ${lista.length - historial.limite})` });
+      mas.addEventListener('click', () => { historial.limite += LIMITE_HISTORIAL; pintarResultadosHistorial(); });
+      piezas.push(mas);
+    }
+    if (lista.length === 0) {
+      piezas.push(tarjetaVacia(null, null, hayFiltrosHistorial() || estado.ambito !== 'todo'
+        ? 'No hay nada anotado que coincida. Prueba con otra palabra o quita algún filtro.'
+        : 'Aún no hay nada anotado. Toca «Agregar» para empezar.'));
+    }
+    historial.resultados.replaceChildren(...piezas.filter(Boolean));
+  }
+  const opcion = (valor, texto) => crear('option', { value: valor, text: texto });
+  function ponerValoresHistorial() {
+    const c = historial.campos;
+    c.buscar.value = historial.texto;
+    c.periodo.value = historial.periodo;
+    c.tipo.value = historial.tipo;
+    c.respaldo.value = historial.respaldo;
+    c.desde.value = historial.desde;
+    c.hasta.value = historial.hasta;
+    c.fechas.hidden = historial.periodo !== 'fechas';
+    // Las categorías pueden haber cambiado desde la última vez.
+    if (historial.categoria && !buscarCategoria(historial.categoria)) historial.categoria = '';
+    c.categoria.replaceChildren(
+      opcion('', 'Todas'),
+      crear('optgroup', { label: 'Gastos' }, categoriasDe('gasto').map((x) => opcion(x.id, `${x.dibujo} ${x.nombre}`))),
+      crear('optgroup', { label: 'Ingresos' }, categoriasDe('ingreso').map((x) => opcion(x.id, `${x.dibujo} ${x.nombre}`))),
+    );
+    c.categoria.value = historial.categoria;
+  }
+  function vistaHistorial() {
+    if (!historial.controles) {
+      const filtro = (id, rotulo, control) => crear('div', { class: 'filtro' }, [crear('label', { for: id, text: rotulo }), control]);
+      const lista = (id, opciones) => crear('select', { class: 'entrada selector', id }, opciones.map(([v, t]) => opcion(v, t)));
+      const c = {
+        buscar: crear('input', { id: 'h-buscar', type: 'search', placeholder: 'Buscar: farmacia, 185.400…', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Buscar en todo lo anotado' }),
+        periodo: lista('h-periodo', PERIODOS),
+        tipo: lista('h-tipo', TIPOS_HISTORIAL),
+        categoria: crear('select', { class: 'entrada selector', id: 'h-categoria' }),
+        respaldo: lista('h-respaldo', RESPALDOS),
+        desde: crear('input', { class: 'entrada', id: 'h-desde', type: 'date' }),
+        hasta: crear('input', { class: 'entrada', id: 'h-hasta', type: 'date' }),
+      };
+      c.fechas = crear('div', { class: 'filtros', hidden: true }, [filtro('h-desde', 'Desde', c.desde), filtro('h-hasta', 'Hasta', c.hasta)]);
+      const alCambiar = (campo, clave) => campo.addEventListener(campo === c.buscar ? 'input' : 'change', () => {
+        historial[clave] = campo.value;
+        historial.limite = LIMITE_HISTORIAL;
+        c.fechas.hidden = historial.periodo !== 'fechas';
+        pintarResultadosHistorial();
+      });
+      alCambiar(c.buscar, 'texto');
+      alCambiar(c.periodo, 'periodo');
+      alCambiar(c.tipo, 'tipo');
+      alCambiar(c.categoria, 'categoria');
+      alCambiar(c.respaldo, 'respaldo');
+      alCambiar(c.desde, 'desde');
+      alCambiar(c.hasta, 'hasta');
+      c.buscar.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); c.buscar.blur(); } });
+      historial.campos = c;
+      historial.controles = crear('section', { class: 'seccion', 'aria-labelledby': 'tit-historial' }, [
+        crear('div', { class: 'seccion-cabecera' }, crear('h2', { id: 'tit-historial', text: 'Buscar en todo lo anotado' })),
+        crear('div', { class: 'buscador' }, [dibujoDeLineas('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'), c.buscar]),
+        crear('div', { class: 'filtros' }, [
+          filtro('h-periodo', 'Fechas', c.periodo),
+          filtro('h-tipo', 'Qué ver', c.tipo),
+          filtro('h-categoria', 'Categoría', c.categoria),
+          filtro('h-respaldo', 'Respaldo de pago', c.respaldo),
+        ]),
+        c.fechas,
+      ]);
+      historial.resultados = crear('div', { class: 'seccion', id: 'h-resultados' });
+    }
+    ponerValoresHistorial();
+    pintarResultadosHistorial();
+    return [historial.controles, historial.resultados];
+  }
+
+  // ---------- Pasar a Excel ----------
+  // Arma un archivo .xlsx de verdad (un zip con hojas en XML), sin programas externos.
+  const tablaCRC = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  const crc32 = (bytes) => { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = tablaCRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function crearZip(archivos, tipo) {
+    const cod = new TextEncoder();
+    const cuerpo = [];
+    const indice = [];
+    let posicion = 0;
+    for (const a of archivos) {
+      const nombre = cod.encode(a.nombre);
+      const datos = cod.encode(a.texto);
+      const crc = crc32(datos);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+      local.setUint16(12, 0x21, true); local.setUint32(14, crc, true); local.setUint32(18, datos.length, true); local.setUint32(22, datos.length, true);
+      local.setUint16(26, nombre.length, true);
+      cuerpo.push(local.buffer, nombre, datos);
+      const central = new DataView(new ArrayBuffer(46));
+      central.setUint32(0, 0x02014b50, true); central.setUint16(4, 20, true); central.setUint16(6, 20, true); central.setUint16(8, 0x0800, true);
+      central.setUint16(14, 0x21, true); central.setUint32(16, crc, true); central.setUint32(20, datos.length, true); central.setUint32(24, datos.length, true);
+      central.setUint16(28, nombre.length, true); central.setUint32(42, posicion, true);
+      indice.push(central.buffer, nombre);
+      posicion += 30 + nombre.length + datos.length;
+    }
+    const tamIndice = indice.reduce((suma, x) => suma + x.byteLength, 0);
+    const fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamIndice, true); fin.setUint32(16, posicion, true);
+    return new Blob([...cuerpo, ...indice, fin.buffer], { type: tipo });
+  }
+  const paraXml = (t) => String(t).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  // Estilos de celda: 1 negrita · 2 fecha · 3 pesos · 4 pesos en negrita
+  const N = (v) => ({ v, s: 1 });
+  const PESOS = (v, negrita) => ({ v, s: negrita ? 4 : 3 });
+  function hojaXml(filas, anchos) {
+    const cuerpo = filas.map((fila, f) => `<row r="${f + 1}">${fila.map((celda, c) => {
+      if (celda === null || celda === undefined || celda === '') return '';
+      const ref = `${String.fromCharCode(65 + c)}${f + 1}`;
+      const x = typeof celda === 'object' ? celda : { v: celda };
+      const estilo = x.s ? ` s="${x.s}"` : '';
+      return typeof x.v === 'number'
+        ? `<c r="${ref}"${estilo}><v>${x.v}</v></c>`
+        : `<c r="${ref}"${estilo} t="inlineStr"><is><t xml:space="preserve">${paraXml(x.v)}</t></is></c>`;
+    }).join('')}</row>`).join('');
+    const columnas = anchos.map((a, i) => `<col min="${i + 1}" max="${i + 1}" width="${a}" customWidth="1"/>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${columnas}</cols><sheetData>${cuerpo}</sheetData></worksheet>`;
+  }
+  function crearExcel(lista, descripcion) {
+    const fechaExcel = (iso) => { const [a, m, d] = iso.split('-').map(Number); return { v: Date.UTC(a, m - 1, d) / 86400000 + 25569, s: 2 }; };
+    const movimientos = [['Fecha', 'Tipo', 'Corresponde a', 'Categoría', 'En qué / de dónde', 'Valor', 'Respaldo'].map(N)];
+    for (const m of lista.slice().sort((a, b) => -porFechaReciente(a, b))) {
+      movimientos.push([fechaExcel(m.fecha), m.tipo === 'ingreso' ? 'Ingreso' : 'Gasto', NOMBRE_AMBITO[ambitoDe(m)], categoriaDe(m).nombre, m.concepto || '', PESOS(m.monto), m.fotoId ? 'Sí' : 'No']);
+    }
+    const resumen = [[N('Mis gastos: resumen')], [descripcion], [`Preparado el ${fechaCompleta(hoyISO()).toLowerCase()}`], []];
+    const totales = {};
+    for (const tipo of ['gasto', 'ingreso']) {
+      const delTipo = lista.filter((m) => m.tipo === tipo);
+      const suma = (ambito, id) => sumar(delTipo.filter((m) => ambitoDe(m) === ambito && (!id || categoriaDe(m).id === id)));
+      resumen.push([tipo === 'gasto' ? 'Gastos por categoría' : 'Ingresos por categoría', 'Personal', 'Consultorio', 'Total'].map(N));
+      for (const c of categoriasDe(tipo)) {
+        const personal = suma('personal', c.id);
+        const consultorio = suma('consultorio', c.id);
+        if (personal + consultorio > 0) resumen.push([c.nombre, PESOS(personal), PESOS(consultorio), PESOS(personal + consultorio)]);
+      }
+      totales[tipo] = [suma('personal'), suma('consultorio')];
+      resumen.push([N(tipo === 'gasto' ? 'Total de gastos' : 'Total de ingresos'), PESOS(totales[tipo][0], true), PESOS(totales[tipo][1], true), PESOS(totales[tipo][0] + totales[tipo][1], true)], []);
+    }
+    const queda = [totales.ingreso[0] - totales.gasto[0], totales.ingreso[1] - totales.gasto[1]];
+    resumen.push([N('Queda (ingresos menos gastos)'), PESOS(queda[0], true), PESOS(queda[1], true), PESOS(queda[0] + queda[1], true)]);
+    const ns = 'http://schemas.openxmlformats.org/';
+    const cabeza = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return crearZip([
+      { nombre: '[Content_Types].xml', texto: `${cabeza}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+      { nombre: '_rels/.rels', texto: `${cabeza}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { nombre: 'xl/workbook.xml', texto: `${cabeza}<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="Resumen" sheetId="1" r:id="rId1"/><sheet name="Movimientos" sheetId="2" r:id="rId2"/></sheets></workbook>` },
+      { nombre: 'xl/_rels/workbook.xml.rels', texto: `${cabeza}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { nombre: 'xl/styles.xml', texto: `${cabeza}<styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+      { nombre: 'xl/worksheets/sheet1.xml', texto: hojaXml(resumen, [34, 16, 16, 16]) },
+      { nombre: 'xl/worksheets/sheet2.xml', texto: hojaXml(movimientos, [12, 10, 15, 20, 36, 14, 10]) },
+    ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+  async function exportarExcel(lista) {
+    let archivo;
+    try {
+      archivo = new File([crearExcel(lista, descripcionHistorial())], `mis-gastos-${hoyISO()}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    } catch (e) {
+      avisar('No se pudo preparar el archivo de Excel. Inténtalo de nuevo.');
+      return;
+    }
+    if (puedeCompartirArchivos(archivo)) {
+      try { await navigator.share({ files: [archivo] }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    descargar(archivo);
+    avisar('Se descargó el archivo de Excel.');
+  }
+
+  // ---------- Recordatorio de la copia de seguridad ----------
+  const CLAVE_COPIA = 'mis-gastos:ultima-copia';
+  const CLAVE_COPIA_DESPUES = 'mis-gastos:copia-despues';
+  const UN_DIA = 86400000;
+  const leerMarca = (clave) => { try { return Number(localStorage.getItem(clave)) || 0; } catch (e) { return 0; } };
+  const ponerMarca = (clave, valor) => { try { localStorage.setItem(clave, String(valor)); } catch (e) { /* sin memoria */ } };
+  // Avisa cuando hay bastante anotado y pasó más de un mes sin guardar una copia.
+  function pintarAvisoCopia() {
+    const ahora = Date.now();
+    const ultima = leerMarca(CLAVE_COPIA);
+    let mostrar = false;
+    if (estado.movimientos.length >= 5 && ahora > leerMarca(CLAVE_COPIA_DESPUES)) {
+      const desde = ultima || Math.min(...estado.movimientos.map((m) => m.creado || ahora));
+      mostrar = ahora - desde > 30 * UN_DIA;
+    }
+    $('aviso-copia').hidden = !mostrar;
+    if (mostrar) {
+      $('aviso-copia-texto').replaceChildren(
+        crear('strong', { text: ultima ? 'Hace más de un mes que no guardas una copia. ' : 'Aún no has guardado una copia de tus datos. ' }),
+        'Todo está solo en este teléfono; con una copia no pierdes nada si se daña o lo cambias.',
+      );
+    }
+  }
+
   function pintar() {
     const [anio] = estado.mes.split('-').map(Number);
     $('mes-titulo').replaceChildren(mayuscula(nombreDelMes(estado.mes)), crear('small', { text: String(anio) }));
-    $('mes-hoy').hidden = estado.mes === mesDe(hoyISO());
-    $('nav-resumen').setAttribute('aria-current', estado.vista === 'resumen' ? 'page' : 'false');
-    $('nav-calendario').setAttribute('aria-current', estado.vista === 'calendario' ? 'page' : 'false');
-    const delMes = estado.movimientos.filter((m) => mesDe(m.fecha) === estado.mes).sort(porFechaReciente);
-    const partes = estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes);
+    // El historial busca en todas las fechas, así que ahí no se elige mes.
+    const enHistorial = estado.vista === 'historial';
+    $('nav-mes').hidden = enHistorial;
+    $('mes-hoy').hidden = enHistorial || estado.mes === mesDe(hoyISO());
+    for (const vista of ['resumen', 'historial', 'calendario']) $(`nav-${vista}`).setAttribute('aria-current', estado.vista === vista ? 'page' : 'false');
+    const delMes = movimientosVisibles().filter((m) => mesDe(m.fecha) === estado.mes).sort(porFechaReciente);
+    const partes = enHistorial ? vistaHistorial() : (estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes));
     $('contenido').replaceChildren(...partes.filter(Boolean));
+    pintarAvisoCopia();
   }
 
   const cambiarMes = (mes) => { estado.mes = mes; estado.categoria = null; estado.pestana = 'todos'; pintar(); };
@@ -1493,6 +2053,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   const cambiarVista = (vista) => { estado.vista = vista; pintar(); window.scrollTo(0, 0); };
   $('nav-resumen').addEventListener('click', () => cambiarVista('resumen'));
   $('nav-calendario').addEventListener('click', () => cambiarVista('calendario'));
+  $('nav-historial').addEventListener('click', () => cambiarVista('historial'));
+  $('ver-ambito').addEventListener('change', (ev) => {
+    estado.ambito = ev.target.value;
+    estado.categoria = null;
+    pintar();
+  });
 
   // ---------- Formulario de gasto o ingreso ----------
   const chips = $('f-chips');
@@ -1522,8 +2088,55 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('f-monto-rotulo').textContent = esIngreso ? '¿Cuánto recibiste?' : '¿Cuánto fue?';
     $('f-concepto-rotulo').textContent = esIngreso ? '¿De dónde vino?' : '¿En qué se gastó?';
     $('f-concepto').placeholder = esIngreso ? 'Ej.: pensión de diciembre' : 'Ej.: luz, farmacia, mercado';
+    // «Se repite cada mes» solo aplica a gastos que todavía no son un gasto fijo.
+    const fijo = !esIngreso && formulario.fijoId ? estado.fijos.find((f) => f.id === formulario.fijoId) : null;
+    $('f-fijo-caja').hidden = esIngreso || !!fijo;
+    if ($('f-fijo-caja').hidden) $('f-fijo').checked = false;
+    $('f-fijo-nota').hidden = !fijo;
+    $('f-fijo-nota').textContent = fijo ? `Es el pago del gasto fijo «${fijo.nombre}».` : '';
     pintarChips(tipo, categoria);
+    pintarSugerencias();
   }
+
+  // Sugerencias: lo que ya se ha anotado antes con un nombre parecido.
+  // Al tocar una se llenan el nombre, la categoría y, si está vacío, el valor.
+  function pintarSugerencias() {
+    const caja = $('f-sugerencias');
+    const texto = sinTildes($('f-concepto').value.trim());
+    const grupos = new Map();
+    for (const m of estado.movimientos) {
+      if (m.tipo !== formulario.tipo || !m.concepto || m.id === formulario.id) continue;
+      const clave = sinTildes(m.concepto.trim());
+      if (!clave || clave === texto) continue;
+      if (texto ? !clave.includes(texto) : !!formulario.id) continue;
+      const g = grupos.get(clave) || { veces: 0, ultimo: null, empieza: clave.startsWith(texto) };
+      g.veces += 1;
+      if (!g.ultimo || porFechaReciente(m, g.ultimo) < 0) g.ultimo = m;
+      grupos.set(clave, g);
+    }
+    const lista = [...grupos.values()]
+      .filter((g) => texto || g.veces >= 2)
+      .sort((a, b) => (b.empieza - a.empieza) || (b.veces - a.veces) || porFechaReciente(a.ultimo, b.ultimo))
+      .slice(0, 4);
+    caja.hidden = lista.length === 0;
+    caja.replaceChildren(...lista.map((g) => {
+      const m = g.ultimo;
+      const c = categoriaDe(m);
+      const boton = crear('button', { type: 'button', 'aria-label': `Usar «${m.concepto}», ${c.nombre}, ${dinero(m.monto)}` }, [
+        crear('span', { 'aria-hidden': 'true', text: c.dibujo }),
+        crear('span', { text: m.concepto }),
+      ]);
+      boton.addEventListener('click', () => {
+        $('f-concepto').value = m.concepto;
+        if (!(leerMonto($('f-monto').value) > 0)) $('f-monto').value = miles(m.monto);
+        $(`f-ambito-${ambitoDe(m)}`).checked = true;
+        ponerTipo(formulario.tipo, c.id);
+        ayudaMonto('');
+      });
+      return boton;
+    }));
+  }
+  $('f-concepto').addEventListener('input', pintarSugerencias);
   $('f-tipo-gasto').addEventListener('change', () => ponerTipo('gasto'));
   $('f-tipo-ingreso').addEventListener('change', () => ponerTipo('ingreso'));
 
@@ -1554,16 +2167,22 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     ayudaMonto('');
   });
 
-  async function abrirMovimiento(mov) {
-    Object.assign(formulario, { id: mov ? mov.id : null, fotoIdAnterior: mov ? mov.fotoId || null : null, fotoNueva: null, fotoQuitada: false, guardando: false });
+  // mov: el movimiento que se edita. Para uno nuevo, "inicial" trae lo que ya se
+  // sabe (al repetir un gasto o al anotar el pago de un gasto fijo).
+  async function abrirMovimiento(mov, inicial) {
+    const base = mov || inicial || {};
+    Object.assign(formulario, { id: mov ? mov.id : null, fijoId: base.fijoId || null, fotoIdAnterior: mov ? mov.fotoId || null : null, fotoNueva: null, fotoQuitada: false, guardando: false });
     $('btn-guardar').disabled = false;
     $('btn-eliminar').hidden = !mov;
-    $('f-monto').value = mov ? miles(mov.monto) : '';
-    $('f-concepto').value = mov ? mov.concepto || '' : '';
+    $('f-monto').value = base.monto > 0 ? miles(base.monto) : '';
+    $('f-concepto').value = base.concepto || '';
     const hoy = hoyISO();
-    const fechaNueva = estado.vista === 'calendario' && mesDe(estado.dia) === estado.mes ? estado.dia : (estado.mes === mesDe(hoy) ? hoy : `${estado.mes}-01`);
-    $('f-fecha').value = mov ? mov.fecha : fechaNueva;
-    ponerTipo(mov ? mov.tipo : 'gasto', mov ? categoriaDe(mov).id : null);
+    const fechaNueva = estado.vista === 'calendario' && mesDe(estado.dia) === estado.mes ? estado.dia : (estado.vista === 'historial' || estado.mes === mesDe(hoy) ? hoy : `${estado.mes}-01`);
+    $('f-fecha').value = base.fecha || fechaNueva;
+    const ambito = mov || base.ambito ? ambitoDe(base) : (estado.ambito === 'consultorio' ? 'consultorio' : 'personal');
+    $(`f-ambito-${ambito}`).checked = true;
+    $('f-fijo').checked = false;
+    ponerTipo(base.tipo === 'ingreso' ? 'ingreso' : 'gasto', mov ? categoriaDe(mov).id : base.categoria || null);
     $('f-foto').value = '';
     $('f-foto-ayuda').textContent = '';
     $('f-foto-ayuda').classList.remove('error');
@@ -1622,6 +2241,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     detalle.id = mov.id;
     $('det-titulo').textContent = `Detalle del ${nombre}`;
     $('btn-det-eliminar').textContent = `Eliminar este ${nombre}`;
+    $('btn-det-repetir').textContent = `Repetir este ${nombre}`;
+    const fijoDelMov = mov.fijoId ? estado.fijos.find((f) => f.id === mov.fijoId) : null;
     $('det-aviso').hidden = !aviso;
     $('det-aviso-texto').textContent = aviso || '';
     $('det-cabeza').replaceChildren(
@@ -1632,7 +2253,9 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('det-datos').replaceChildren(
       datoDetalle(esIngreso ? 'De dónde vino' : 'En qué se gastó', mov.concepto || 'Sin descripción', !mov.concepto),
       datoDetalle('Categoría', c.nombre),
+      datoDetalle('Corresponde a', NOMBRE_AMBITO[ambitoDe(mov)]),
       datoDetalle('Fecha', fechaCompleta(mov.fecha)),
+      ...(fijoDelMov ? [datoDetalle('Gasto fijo', `Día ${fijoDelMov.dia} de cada mes`)] : []),
     );
     const ayuda = $('det-foto-ayuda');
     ayuda.classList.remove('error');
@@ -1664,6 +2287,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const mov = estado.movimientos.find((m) => m.id === detalle.id);
     cerrarDetalle();
     if (mov) abrirMovimiento(mov);
+  });
+  // Repetir: uno nuevo con los mismos datos y la fecha de hoy, sin la foto.
+  $('btn-det-repetir').addEventListener('click', () => {
+    const mov = estado.movimientos.find((m) => m.id === detalle.id);
+    cerrarDetalle();
+    if (mov) abrirMovimiento(null, { tipo: mov.tipo, monto: mov.monto, concepto: mov.concepto, categoria: categoriaDe(mov).id, ambito: ambitoDe(mov), fecha: hoyISO() });
   });
 
   // Reduce la foto para que ocupe poco espacio y se siga leyendo bien.
@@ -1747,16 +2376,34 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         monto,
         concepto: $('f-concepto').value.trim(),
         categoria: categoriaElegida(),
+        ambito: $('f-ambito-consultorio').checked ? 'consultorio' : 'personal',
         fecha,
         fotoId,
+        fijoId: formulario.tipo === 'gasto' ? formulario.fijoId : null,
         creado: anterior ? anterior.creado : Date.now(),
         actualizado: Date.now(),
       };
-      await transaccion(['movimientos', 'fotos'], 'readwrite', (t) => {
+      // «Se repite cada mes»: se crea el gasto fijo y este queda como su pago del mes.
+      let fijoNuevo = null;
+      if (mov.tipo === 'gasto' && !mov.fijoId && $('f-fijo').checked) {
+        fijoNuevo = {
+          id: nuevoId(),
+          nombre: mov.concepto || categoriaDe(mov).nombre,
+          monto: mov.monto,
+          categoria: mov.categoria,
+          ambito: mov.ambito,
+          dia: Number(mov.fecha.slice(8)),
+          creado: Date.now(),
+        };
+        mov.fijoId = fijoNuevo.id;
+      }
+      await transaccion(['movimientos', 'fotos', 'fijos'], 'readwrite', (t) => {
         if (fotoAGuardar) t.objectStore('fotos').put(fotoAGuardar);
         if (fotoABorrar) t.objectStore('fotos').delete(fotoABorrar);
+        if (fijoNuevo) t.objectStore('fijos').put(fijoNuevo);
         t.objectStore('movimientos').put(mov);
       });
+      if (fijoNuevo) estado.fijos.push(fijoNuevo);
       const i = estado.movimientos.findIndex((m) => m.id === mov.id);
       if (i >= 0) estado.movimientos[i] = mov; else estado.movimientos.push(mov);
       estado.mes = mesDe(mov.fecha);
@@ -1832,6 +2479,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       `${esIngreso ? 'Ingreso' : 'Gasto'}: ${mov.concepto || c.nombre}`,
       `Valor: ${dinero(mov.monto)}`,
       `Categoría: ${c.nombre}`,
+      ambitoDe(mov) === 'consultorio' ? 'Corresponde a: Consultorio' : '',
       `Fecha: ${fechaCompleta(mov.fecha)}`,
       detalle.blob ? 'Va adjunta la foto del respaldo de pago.' : '',
     ].filter(Boolean).join('\n');
@@ -1894,7 +2542,6 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     { id: 8, dibujo: '🏳️', nombre: 'Banderas' },
   ];
   const selector = { grupo: 'sugeridos', elegido: DIBUJOS[0], tono: '5', datos: null, cargando: null, fallo: false };
-  const sinTildes = (texto) => String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   // ¿El teléfono sabe dibujar este emoji? Un emoji de verdad sale igual con tinta
   // negra o blanca (trae sus colores) y ocupa lo mismo que uno conocido.
@@ -2137,12 +2784,116 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     }));
   }
 
-  // ---------- Ajustes y copia de seguridad ----------
-  $('btn-ajustes').addEventListener('click', () => {
+  // ---------- Gastos fijos: lista y formulario (en «Más») ----------
+  const fijoEnEdicion = { id: null };
+  function pintarMisFijos() {
+    const lista = estado.fijos.slice().sort((a, b) => a.dia - b.dia || a.creado - b.creado);
+    $('a-fijos-vacio').hidden = lista.length > 0;
+    $('a-fijos').replaceChildren(...lista.map((f) => {
+      const editar = crear('button', { type: 'button', class: 'boton-texto editar', text: 'Editar', 'aria-label': `Editar el gasto fijo ${f.nombre}` });
+      editar.addEventListener('click', () => abrirFijo(f));
+      return crear('li', null, [
+        circulo(categoriaDeFijo(f)),
+        crear('span', null, [
+          crear('strong', { text: f.nombre }),
+          crear('small', { text: [`Día ${f.dia}`, f.monto ? dinero(f.monto) : 'Valor variable', ambitoDe(f) === 'consultorio' ? 'Consultorio' : ''].filter(Boolean).join(' · ') }),
+        ]),
+        editar,
+      ]);
+    }));
+  }
+  for (let d = 1; d <= 31; d++) $('fijo-dia').append(crear('option', { value: String(d), text: `Día ${d} de cada mes` }));
+  $('fijo-monto').addEventListener('input', () => {
+    const cifras = $('fijo-monto').value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+    $('fijo-monto').value = cifras ? miles(Number(cifras)) : '';
+  });
+  $('fijo-nombre').addEventListener('input', () => { $('fijo-ayuda').textContent = ''; $('fijo-ayuda').classList.remove('error'); });
+  function abrirFijo(f) {
+    fijoEnEdicion.id = f ? f.id : null;
+    $('fijo-titulo').textContent = f ? 'Editar gasto fijo' : 'Nuevo gasto fijo';
+    $('fijo-guardar').textContent = f ? 'Guardar cambios' : 'Guardar gasto fijo';
+    $('fijo-eliminar').hidden = !f;
+    $('fijo-nombre').value = f ? f.nombre : '';
+    $('fijo-monto').value = f && f.monto ? miles(f.monto) : '';
+    $('fijo-ayuda').textContent = '';
+    $('fijo-ayuda').classList.remove('error');
+    $('fijo-categoria').replaceChildren(...categoriasDe('gasto').map((c) => crear('option', { value: c.id, text: `${c.dibujo} ${c.nombre}` })));
+    $('fijo-categoria').value = f ? categoriaDeFijo(f).id : categoriasDe('gasto')[0].id;
+    $('fijo-dia').value = String(f ? f.dia : Number(hoyISO().slice(8)));
+    $(`fijo-ambito-${f ? ambitoDe(f) : (estado.ambito === 'consultorio' ? 'consultorio' : 'personal')}`).checked = true;
+    $('hoja-ajustes').inert = true;
+    $('hoja-fijo').hidden = false;
+    $('hoja-fijo').scrollTop = 0;
+    $('fijo-nombre').focus();
+  }
+  function cerrarFijo() {
+    $('hoja-fijo').hidden = true;
+    $('hoja-ajustes').inert = false;
+    pintarMisFijos();
+    $('btn-fijo-nuevo').focus();
+  }
+  $('btn-fijo-nuevo').addEventListener('click', () => abrirFijo(null));
+  $('fijo-cancelar').addEventListener('click', cerrarFijo);
+  $('form-fijo').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const ayuda = $('fijo-ayuda');
+    const error = (texto) => { ayuda.classList.add('error'); ayuda.textContent = texto; $('hoja-fijo').scrollTop = 0; $('fijo-nombre').focus(); };
+    const nombre = $('fijo-nombre').value.replace(/\s+/g, ' ').trim();
+    if (!nombre) { error('Escribe qué es lo que pagas cada mes.'); return; }
+    const anterior = estado.fijos.find((f) => f.id === fijoEnEdicion.id);
+    const fijo = {
+      id: anterior ? anterior.id : nuevoId(),
+      nombre,
+      monto: leerMonto($('fijo-monto').value) || 0,
+      categoria: $('fijo-categoria').value,
+      ambito: $('fijo-ambito-consultorio').checked ? 'consultorio' : 'personal',
+      dia: Math.min(31, Math.max(1, Number($('fijo-dia').value) || 1)),
+      creado: anterior ? anterior.creado : Date.now(),
+    };
+    try {
+      await transaccion(['fijos'], 'readwrite', (t) => { t.objectStore('fijos').put(fijo); });
+      estado.fijos = estado.fijos.filter((f) => f.id !== fijo.id).concat(fijo);
+      cerrarFijo();
+    } catch (e) {
+      error('No se pudo guardar. Inténtalo de nuevo.');
+    }
+  });
+  $('fijo-eliminar').addEventListener('click', async () => {
+    const fijo = estado.fijos.find((f) => f.id === fijoEnEdicion.id);
+    if (!fijo) return;
+    const si = await confirmar(`¿Eliminar «${fijo.nombre}»?`, 'Dejará de aparecer en «Por pagar». Los pagos que ya anotaste no se borran.', 'Eliminar');
+    if (!si) return;
+    try {
+      await transaccion(['fijos'], 'readwrite', (t) => { t.objectStore('fijos').delete(fijo.id); });
+      estado.fijos = estado.fijos.filter((f) => f.id !== fijo.id);
+      cerrarFijo();
+    } catch (e) {
+      avisar('No se pudo eliminar. Inténtalo de nuevo.');
+    }
+  });
+
+  // ---------- «Más» y copia de seguridad ----------
+  function pintarUltimaCopia() {
+    const ultima = leerMarca(CLAVE_COPIA);
+    $('a-copia-ultima').textContent = ultima ? `Última copia guardada: ${fechaCompleta(fechaDeMarca(ultima)).toLowerCase()}.` : 'Aún no has guardado ninguna copia desde este teléfono.';
+  }
+  function abrirMas() {
     $('a-copia-ayuda').textContent = '';
     $('a-copia-ayuda').classList.remove('error');
+    pintarMisFijos();
     pintarMisCategorias();
+    pintarUltimaCopia();
     abrirHoja($('hoja-ajustes'));
+  }
+  $('nav-ajustes').addEventListener('click', abrirMas);
+  $('btn-copia-ir').addEventListener('click', () => {
+    abrirMas();
+    $('bloque-copia').scrollIntoView({ block: 'start' });
+    $('btn-exportar').focus({ preventScroll: true });
+  });
+  $('btn-copia-despues').addEventListener('click', () => {
+    ponerMarca(CLAVE_COPIA_DESPUES, Date.now() + 7 * UN_DIA);
+    pintarAvisoCopia();
   });
   $('btn-ajustes-cerrar').addEventListener('click', () => { cerrarHoja($('hoja-ajustes')); pintar(); });
 
@@ -2167,7 +2918,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       const fotos = await leerTodo('fotos');
       const fotosTexto = [];
       for (const f of fotos) fotosTexto.push({ id: f.id, tipo: f.tipo, b64: await aBase64(f.datos) });
-      const contenido = JSON.stringify({ app: 'mis-gastos', version: 2, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: estado.categoriasPropias, fotos: fotosTexto });
+      const contenido = JSON.stringify({ app: 'mis-gastos', version: 3, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: estado.categoriasPropias, fijos: estado.fijos, fotos: fotosTexto });
       const archivo = new File([contenido], `mis-gastos-copia-${hoyISO()}.json`, { type: 'application/json' });
       let cancelado = false;
       let compartido = false;
@@ -2176,6 +2927,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         catch (e) { cancelado = !!(e && e.name === 'AbortError'); }
       }
       if (!compartido && !cancelado) descargar(archivo);
+      if (!cancelado) { ponerMarca(CLAVE_COPIA, Date.now()); pintarUltimaCopia(); }
       ayuda.textContent = cancelado
         ? 'No se guardó la copia.'
         : `Copia lista: ${plural(estado.movimientos.length, 'movimiento', 'movimientos')} y ${plural(fotos.length, 'foto', 'fotos')}. Guárdala en Archivos o envíatela por correo.`;
@@ -2227,20 +2979,41 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
           monto: Math.round(Number(m.monto)),
           concepto: typeof m.concepto === 'string' ? m.concepto.slice(0, 80) : '',
           categoria: typeof m.categoria === 'string' ? m.categoria : ID_OTROS[tipo],
+          ambito: ambitoDe(m),
           fecha: m.fecha,
+          fijoId: tipo === 'gasto' && typeof m.fijoId === 'string' ? m.fijoId : null,
           fotoId: typeof m.fotoId === 'string' && (idsFotos.has(m.fotoId) || yaGuardadas.has(m.fotoId)) ? m.fotoId : null,
           creado: Number(m.creado) || Date.now(),
           actualizado: Number(m.actualizado) || Date.now(),
         });
       }
+      const fijos = [];
+      for (const f of Array.isArray(datos.fijos) ? datos.fijos : []) {
+        if (!f || typeof f.id !== 'string' || typeof f.nombre !== 'string' || !f.nombre.trim()) continue;
+        fijos.push({
+          id: f.id,
+          nombre: f.nombre.trim().slice(0, 80),
+          monto: Number(f.monto) > 0 ? Math.round(Number(f.monto)) : 0,
+          categoria: typeof f.categoria === 'string' ? f.categoria : ID_OTROS.gasto,
+          ambito: ambitoDe(f),
+          dia: Math.min(31, Math.max(1, Math.round(Number(f.dia)) || 1)),
+          creado: Number(f.creado) || Date.now(),
+        });
+      }
       if (movimientos.length === 0) throw new Error('vacía');
-      await transaccion(['movimientos', 'fotos', 'categorias'], 'readwrite', (t) => {
+      await transaccion(['movimientos', 'fotos', 'categorias', 'fijos'], 'readwrite', (t) => {
         for (const f of fotos) t.objectStore('fotos').put(f);
         for (const c of categorias) t.objectStore('categorias').put(c);
+        for (const f of fijos) t.objectStore('fijos').put(f);
         for (const m of movimientos) t.objectStore('movimientos').put(m);
       });
       estado.movimientos = await leerTodo('movimientos');
       estado.categoriasPropias = await leerTodo('categorias');
+      estado.fijos = await leerTodo('fijos');
+      // Lo recuperado ya está en un archivo, así que cuenta como copia reciente.
+      ponerMarca(CLAVE_COPIA, Date.now());
+      pintarUltimaCopia();
+      pintarMisFijos();
       pintarMisCategorias();
       ayuda.textContent = `Listo: se recuperaron ${plural(movimientos.length, 'movimiento', 'movimientos')}.`;
     } catch (e) {
@@ -2265,6 +3038,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     if (ev.key !== 'Escape') return;
     if (!$('confirmar').hidden) cerrarConfirmar(false);
     else if (!$('velo-cat').hidden) cerrarNuevaCategoria();
+    else if (!$('hoja-fijo').hidden) cerrarFijo();
     else if (!$('visor').hidden) cerrarVisor();
     else if (!$('hoja-mov').hidden) cancelarMovimiento();
     else if (!$('hoja-detalle').hidden) cerrarDetalle();
@@ -2278,6 +3052,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       bd = base;
       estado.movimientos = await leerTodo('movimientos');
       estado.categoriasPropias = await leerTodo('categorias');
+      estado.fijos = await leerTodo('fijos');
       pintar();
     })
     .catch(() => {
