@@ -410,7 +410,8 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
   width: 100%;
   max-width: 520px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   align-items: end;
   background: var(--tarjeta);
   border-radius: 28px 28px 0 0;
@@ -608,7 +609,16 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
 .interruptor:checked::after { transform: translateX(22px); }
 .interruptor:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
 #tit-lista { scroll-margin-top: calc(16px + env(safe-area-inset-top)); }
-.fila-interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 800; }
+/* Funciones extra: lista con interruptores */
+.extras-lista { display: flex; flex-direction: column; margin: 0; padding: 4px 16px; list-style: none; }
+.extras-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 0; }
+.extras-lista li + li { border-top: 1px solid var(--linea); }
+.extras-lista label { min-width: 0; }
+.extras-lista strong { display: block; font-weight: 800; }
+.extras-lista small { display: block; margin-top: 2px; font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
+/* El botón de guardar queda siempre a la mano, sin tener que bajar hasta el final */
+.guardar-pie { position: sticky; bottom: 0; margin: 0 -18px calc(-30px - env(safe-area-inset-bottom)); padding: 12px 18px max(14px, env(safe-area-inset-bottom)); background: var(--panel); box-shadow: 0 -1px 0 var(--linea); }
+.det-acciones.solo { grid-template-columns: 1fr; }
 /* Sin categorías, el círculo de cada movimiento lleva el color de su etiqueta */
 .ico-etq { background: color-mix(in srgb, var(--e, var(--c-gris)) 18%, var(--tarjeta)); }
 .ico-etq .etq-punto { width: 16px; height: 16px; }
@@ -1114,15 +1124,19 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   <div class="nav-dentro">
     <button type="button" class="nav-boton" id="nav-resumen" aria-current="page">
       <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9.500h12V10"/></svg>
-      Resumen
+      Inicio
     </button>
-    <button type="button" class="nav-boton" id="nav-calendario">
-      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>
-      Calendario
+    <button type="button" class="nav-boton" id="nav-totales">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 20v-8M12 20V4.500M18.500 20v-5"/></svg>
+      Totales
     </button>
     <button type="button" class="nav-boton nav-mas" id="btn-agregar" aria-label="Agregar un gasto o un ingreso">
       <span class="mas"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
       Agregar
+    </button>
+    <button type="button" class="nav-boton" id="nav-calendario" hidden>
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>
+      Calendario
     </button>
     <button type="button" class="nav-boton" id="nav-ajustes">
       <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
@@ -1155,15 +1169,14 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p class="ayuda" id="f-monto-ayuda" aria-live="polite">En pesos colombianos</p>
     </div>
 
-    <div class="campo">
-      <label for="f-concepto"><span id="f-concepto-rotulo">¿En qué se gastó?</span> <span class="opcional">(opcional)</span></label>
-      <input class="entrada" id="f-concepto" name="concepto" type="text" maxlength="80" placeholder="Ej.: luz, farmacia, mercado" enterkeyhint="done">
-      <div class="sugerencias" id="f-sugerencias" role="group" aria-label="Usados antes" hidden></div>
-    </div>
-
     <div class="campo" id="f-cat-campo" role="radiogroup" aria-labelledby="f-cat-rotulo">
       <span class="rotulo" id="f-cat-rotulo">Categoría</span>
       <div class="chips" id="f-chips"></div>
+    </div>
+
+    <div class="campo" role="group" aria-labelledby="f-etq-rotulo">
+      <span class="rotulo" id="f-etq-rotulo">Etiqueta <span class="opcional">(opcional)</span></span>
+      <div class="etqs" id="f-etiquetas"></div>
     </div>
 
     <div class="campo" role="group" aria-labelledby="f-cta-rotulo">
@@ -1171,9 +1184,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <div class="etqs" id="f-cuentas"></div>
     </div>
 
-    <div class="campo" role="group" aria-labelledby="f-etq-rotulo">
-      <span class="rotulo" id="f-etq-rotulo">Etiqueta <span class="opcional">(opcional)</span></span>
-      <div class="etqs" id="f-etiquetas"></div>
+    <div class="campo">
+      <label for="f-concepto"><span id="f-concepto-rotulo">¿En qué se gastó?</span> <span class="opcional">(opcional)</span></label>
+      <input class="entrada" id="f-concepto" name="concepto" type="text" maxlength="80" placeholder="Ej.: luz, farmacia, mercado" enterkeyhint="done">
+      <div class="sugerencias" id="f-sugerencias" role="group" aria-label="Usados antes" hidden></div>
     </div>
 
     <div class="campo">
@@ -1187,7 +1201,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     </label>
     <p class="nota-fijo" id="f-fijo-nota" hidden></p>
 
-    <div class="campo">
+    <div class="campo" id="f-respaldo-campo">
       <span class="rotulo" id="f-foto-rotulo">Respaldo de pago <span class="opcional">(opcional)</span></span>
       <input class="vh" id="f-foto" type="file" accept="image/*,application/pdf" multiple aria-labelledby="f-foto-rotulo">
       <ul class="adjuntos" id="f-adjuntos"></ul>
@@ -1199,9 +1213,9 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p class="ayuda" id="f-foto-ayuda" aria-live="polite"></p>
     </div>
 
-    <div class="acciones-finales">
+    <button type="button" class="boton peligro" id="btn-eliminar" hidden>Eliminar</button>
+    <div class="guardar-pie">
       <button type="submit" class="boton" id="btn-guardar">Guardar gasto</button>
-      <button type="button" class="boton peligro" id="btn-eliminar" hidden>Eliminar</button>
     </div>
   </form>
 </section>
@@ -1224,13 +1238,13 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     <div class="tarjeta det-cabeza" id="det-cabeza"></div>
     <dl class="tarjeta det-datos" id="det-datos"></dl>
 
-    <div class="campo">
+    <div class="campo" id="det-respaldo-campo">
       <span class="rotulo">Respaldo de pago</span>
       <div class="adjuntos" id="det-adjuntos"></div>
       <p class="ayuda" id="det-foto-ayuda" aria-live="polite"></p>
     </div>
 
-    <div class="det-acciones">
+    <div class="det-acciones" id="det-acciones">
       <button type="button" class="boton secundario" id="btn-det-editar">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>
         Editar
@@ -1273,7 +1287,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <button type="button" class="boton secundario" id="btn-excel">Descargar Excel</button>
     </div>
 
-    <div class="tarjeta bloque">
+    <div class="tarjeta bloque" id="bloque-fijos">
       <h3>Gastos fijos</h3>
       <p id="a-fijos-vacio">Anota aquí lo que pagas todos los meses (arriendo, servicios, seguros…). Cada mes aparecerán en «Por pagar» hasta que anotes el pago.</p>
       <ul class="mis-cats" id="a-fijos"></ul>
@@ -1288,7 +1302,6 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
     <div class="tarjeta bloque" id="bloque-categorias">
       <h3>Categorías</h3>
-      <label class="fila-interruptor" for="a-usar-cats"><span>Usar categorías</span><input type="checkbox" role="switch" class="interruptor" id="a-usar-cats"></label>
       <p id="a-cats-texto"></p>
       <button type="button" class="boton secundario" id="btn-categorias">Editar categorías</button>
     </div>
@@ -1318,7 +1331,27 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p class="ayuda" id="a-espacio"></p>
     </div>
 
+    <div class="tarjeta bloque" id="bloque-extras">
+      <h3>Funciones extra</h3>
+      <p id="a-extras-texto"></p>
+      <button type="button" class="boton secundario" id="btn-extras">Ver funciones extra</button>
+    </div>
+
     <p class="nota">Todos los valores están en pesos colombianos.</p>
+  </div>
+</section>
+
+<!-- Hoja: funciones extra (apagadas mientras no se pidan) -->
+<section class="hoja hoja-encima" id="hoja-extras" role="dialog" aria-modal="true" aria-labelledby="extras-titulo" hidden>
+  <div class="hoja-dentro">
+    <div class="hoja-cabecera">
+      <h2 id="extras-titulo" tabindex="-1">Funciones extra</h2>
+      <button type="button" class="redondo" id="extras-cerrar" aria-label="Cerrar">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="presu-intro">La app viene sencilla: anotar, ver la lista y ver los totales. Enciende aquí solo lo que quieras usar; al apagar algo no se borra nada.</p>
+    <ul class="tarjeta extras-lista" id="extras-lista"></ul>
   </div>
 </section>
 
@@ -1607,13 +1640,28 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     return 'No se pudo guardar. Cierra la app, vuelve a abrirla e inténtalo de nuevo.';
   };
 
+  // ---------- Funciones extra ----------
+  const CLAVE_EXTRAS = 'mis-gastos:extras';
+  const EXTRAS = [
+    ['respaldos', 'Fotos de respaldo', 'Guardar una foto o un PDF del recibo con cada gasto.'],
+    ['fijos', 'Gastos fijos', 'Lo que pagas todos los meses aparece en «Por pagar» hasta que lo anotes.'],
+    ['calendario', 'Calendario', 'Ver lo anotado día por día en un calendario.'],
+    ['categorias', 'Categorías', 'Clasificar cada gasto también por categoría (Mercado, Salud…), además de la etiqueta.'],
+    ['presupuestos', 'Presupuestos', 'Poner un tope mensual a cada categoría. Enciende también las categorías.'],
+  ];
+  function leerExtras() {
+    let guardado = {};
+    try { guardado = JSON.parse(localStorage.getItem(CLAVE_EXTRAS)) || {}; } catch (e) { guardado = {}; }
+    return Object.fromEntries(EXTRAS.map(([clave]) => [clave, guardado[clave] === true]));
+  }
+
   // ---------- Estado ----------
   const estado = {
     movimientos: [],
     categoriasPropias: [],
     cambiosFijas: {},     // cambios a las categorías que trae la app, por id: { id, nombre, dibujo, apagada }
-    // Las categorías se pueden apagar del todo en «Más»: entonces la app se organiza solo con etiquetas.
-    usarCategorias: (() => { try { return localStorage.getItem('mis-gastos:sin-categorias') !== '1'; } catch (e) { return true; } })(),
+    // Funciones extra: vienen apagadas para que la app sea sencilla y se encienden en «Más».
+    usar: leerExtras(),
     fijos: [],            // gastos que se repiten cada mes
     presupuestos: [],     // tope mensual por categoría de gasto: { id: categoría, monto }
     etiquetas: [],        // etiquetas propias con color: { id, nombre, tono, creado }
@@ -1621,7 +1669,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     desglose: 'categoria', // qué muestra «Gastos por…» en el resumen: 'categoria' | 'etiqueta' | 'cuenta'
     verDesglose: false,   // mostrar la lista completa de etiquetas o cuentas del mes
     marca: null,          // etiqueta o cuenta elegida en «Gastos por…»: { campo, id }
-    vista: 'resumen',     // 'resumen' | 'calendario'
+    vista: 'resumen',     // 'resumen' (inicio: total y lista) | 'totales' | 'calendario'
     verPagados: false,    // mostrar los gastos fijos ya pagados del mes
     mes: mesDe(hoyISO()),
     dia: hoyISO(),        // día elegido en el calendario
@@ -1659,13 +1707,18 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     return c && c.tipo === mov.tipo ? c : buscarCategoria(ID_OTROS[mov.tipo]);
   };
 
-  function ponerUsarCategorias(usar) {
-    estado.usarCategorias = !!usar;
-    if (!usar) estado.categoria = null;
-    try { if (usar) localStorage.removeItem('mis-gastos:sin-categorias'); else localStorage.setItem('mis-gastos:sin-categorias', '1'); } catch (e) { /* sin memoria */ }
+  function ponerExtra(clave, encendida) {
+    if (!(clave in estado.usar)) return;
+    estado.usar[clave] = !!encendida;
+    // Los presupuestos son por categoría: se encienden con ellas y se apagan con ellas.
+    if (clave === 'presupuestos' && encendida) estado.usar.categorias = true;
+    if (estado.usar.categorias && (clave === 'categorias' || clave === 'presupuestos') && encendida) estado.desglose = 'categoria';
+    if (clave === 'categorias' && !encendida) { estado.usar.presupuestos = false; estado.categoria = null; }
+    if (clave === 'calendario' && !encendida && estado.vista === 'calendario') estado.vista = 'resumen';
+    try { localStorage.setItem(CLAVE_EXTRAS, JSON.stringify(estado.usar)); } catch (e) { /* sin memoria */ }
   }
   // Cómo se nombra un movimiento al que no le escribieron en qué se gastó.
-  const nombreDeMov = (m) => m.concepto || (estado.usarCategorias ? categoriaDe(m).nombre : (etiquetaDe(m) ? etiquetaDe(m).nombre : (m.tipo === 'ingreso' ? 'Ingreso' : 'Gasto')));
+  const nombreDeMov = (m) => m.concepto || (estado.usar.categorias ? categoriaDe(m).nombre : (etiquetaDe(m) ? etiquetaDe(m).nombre : (m.tipo === 'ingreso' ? 'Ingreso' : 'Gasto')));
   const categoriaDeFijo = (f) => { const c = buscarCategoria(f.categoria); return c && c.tipo === 'gasto' ? c : buscarCategoria(ID_OTROS.gasto); };
   const fechaDeMarca = (marca) => { const d = new Date(marca); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
   const sinTildes = (texto) => String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1733,7 +1786,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   const ICONO_PDF = '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/><path d="M10 13h4M10 16.500h4"/>';
   // El círculo de un movimiento: el emoji de su categoría o, con las categorías apagadas, el color de su etiqueta.
   const circuloDeMov = (m) => {
-    if (estado.usarCategorias) return circulo(categoriaDe(m));
+    if (estado.usar.categorias) return circulo(categoriaDe(m));
     const e = etiquetaDe(m);
     return crear('span', { class: `ico ico-etq${e ? ` e-${e.tono}` : ''}`, 'aria-hidden': 'true' }, crear('span', { class: 'etq-punto' }));
   };
@@ -1791,7 +1844,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   function filaMovimiento(m) {
     const c = categoriaDe(m);
     const esIngreso = m.tipo === 'ingreso';
-    const conCategorias = estado.usarCategorias;
+    const conCategorias = estado.usar.categorias;
     const fila = crear('button', { type: 'button', class: 'fila' }, [
       circuloDeMov(m),
       crear('span', { class: 'fila-concepto', text: nombreDeMov(m) }),
@@ -1856,7 +1909,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     pintar();
   }
 
-  function vistaResumen(delMes) {
+  // «pagina» es 'inicio' (el total del mes y la lista por día) o 'totales' (en qué se fue la plata).
+  function vistaResumen(delMes, pagina) {
     const nombreMes = nombreDelMes(estado.mes);
     const gastos = delMes.filter((m) => m.tipo === 'gasto');
     const ingresos = delMes.filter((m) => m.tipo === 'ingreso');
@@ -1864,22 +1918,25 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const totalIngresos = sumar(ingresos);
     const partes = [];
 
-    // Tarjeta del mes: lo que queda en grande; gastos e ingresos debajo
+    // Los filtros por categoría, etiqueta o cuenta son de la página de totales.
+    if (pagina === 'inicio') { estado.categoria = null; estado.marca = null; }
+
+    // Tarjeta del mes: sin ingresos anotados, lo gastado; con ingresos, lo que queda.
     const queda = totalIngresos - totalGastos;
-    const tarjeta = [
+    const tarjeta = totalIngresos > 0 ? [
       crear('span', { class: 'total-rotulo', text: `${queda >= 0 ? 'Te queda' : 'Gastaste de más'} en ${nombreMes}` }),
       crear('span', { class: 'total-cifra', text: dinero(Math.abs(queda)) }),
       crear('div', { class: 'total-pie' }, [
         crear('div', null, [crear('span', { text: 'Gastos' }), crear('strong', { text: dinero(totalGastos) })]),
         crear('div', null, [crear('span', { text: 'Ingresos' }), crear('strong', { text: dinero(totalIngresos) })]),
       ]),
+    ] : [
+      crear('span', { class: 'total-rotulo', text: `Gastaste en ${nombreMes}` }),
+      crear('span', { class: 'total-cifra', text: dinero(totalGastos) }),
     ];
-    if (totalGastos > 0 && totalIngresos === 0) {
-      tarjeta.push(crear('span', { class: 'total-pista', text: 'Anota tus ingresos del mes para ver cuánto te queda de verdad.' }));
-    }
     const mesAnterior = moverMes(estado.mes, -1);
     const gastosAnterior = sumar(estado.movimientos.filter((m) => m.tipo === 'gasto' && mesDe(m.fecha) === mesAnterior));
-    if (totalGastos > 0 && gastosAnterior > 0) {
+    if (pagina === 'totales' && totalGastos > 0 && gastosAnterior > 0) {
       const diferencia = totalGastos - gastosAnterior;
       const anterior = nombreDelMes(mesAnterior);
       tarjeta.push(crear('span', {
@@ -1888,16 +1945,22 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       }));
     }
     partes.push(crear('section', { class: 'total', 'aria-label': 'Resumen del mes' }, tarjeta));
-    partes.push(seccionFijos());
-    partes.push(seccionPresupuestos(gastos));
+    if (pagina === 'inicio') {
+      if (estado.usar.fijos) partes.push(seccionFijos());
+      partes.push(seccionPresupuestos(gastos));
+    }
 
     if (delMes.length === 0) {
       partes.push(tarjetaVacia('🧾', `Aún no hay nada anotado en ${nombreMes}`, 'Toca «Agregar» para anotar un gasto o un ingreso.'));
       return partes;
     }
+    if (pagina === 'totales' && gastos.length === 0) {
+      partes.push(tarjetaVacia(null, null, `En ${nombreMes} no hay gastos anotados.`));
+      return partes;
+    }
 
-    // Gráfica de gastos por categoría
-    if (gastos.length > 0) {
+    // En qué se fue la plata: por etiqueta, por cuenta y, si se usan, por categoría
+    if (pagina === 'totales') {
       const porCategoria = categoriasDe('gasto')
         .map((c) => ({ ...c, total: sumar(gastos.filter((m) => categoriaDe(m).id === c.id)) }))
         .filter((c) => c.total > 0)
@@ -1923,8 +1986,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       // Los gastos del mes se pueden ver por categoría, por etiqueta o por cuenta; lo último solo si se han usado.
       const porEtiqueta = desglosePor('etiqueta', gastos);
       const porCuenta = desglosePor('cuenta', gastos);
-      const opciones = [estado.usarCategorias ? ['categoria', 'Categoría'] : null, porEtiqueta ? ['etiqueta', 'Etiqueta'] : null, porCuenta ? ['cuenta', 'Cuenta'] : null].filter(Boolean);
-      if (!estado.usarCategorias) estado.categoria = null;
+      const opciones = [estado.usar.categorias ? ['categoria', 'Categoría'] : null, porEtiqueta ? ['etiqueta', 'Etiqueta'] : null, porCuenta ? ['cuenta', 'Cuenta'] : null].filter(Boolean);
+      if (!estado.usar.categorias) estado.categoria = null;
       if (opciones.length > 0 && !opciones.some((o) => o[0] === estado.desglose)) estado.desglose = opciones[0][0];
       const pestanasDesglose = opciones.length < 2 ? null : crear('div', { class: 'pestanas desglose-pestanas', role: 'group', 'aria-label': 'Ver los gastos por' }, opciones.map(([id, nombre]) => {
         const b = crear('button', { type: 'button', class: 'pestana', id: `desglose-${id}`, 'aria-pressed': String(estado.desglose === id), text: nombre });
@@ -1934,7 +1997,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       const cuerpo = estado.desglose === 'etiqueta' ? porEtiqueta : (estado.desglose === 'cuenta' ? porCuenta : [
         crear('div', { class: 'tarjeta grafica' }, [dona(porCategoria, totalGastos), ...filas]),
         crear('p', { class: 'nota', text: 'Toca una categoría para ver solo esos gastos.' }),
-        presupuestosVigentes().length === 0 ? botonPresupuestos('Definir presupuestos por categoría', 'boton-texto presu-invita') : null,
+        estado.usar.presupuestos && presupuestosVigentes().length === 0 ? botonPresupuestos('Definir presupuestos por categoría', 'boton-texto presu-invita') : null,
       ]);
       if (opciones.length > 0) {
         partes.push(crear('section', { class: 'seccion', 'aria-labelledby': 'tit-cat' }, [
@@ -1967,6 +2030,11 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       todos.addEventListener('click', () => { estado.categoria = null; estado.marca = null; pintar(); });
       cabecera.push(todos);
     }
+    // En totales la lista solo aparece al tocar una categoría, una etiqueta o una cuenta.
+    if (pagina === 'totales' && !elegida && !marca) return partes;
+    // Las pestañas de la lista sirven sobre todo para perseguir recibos: van con las fotos de respaldo.
+    const conPestanas = estado.usar.respaldos && !elegida && !marca;
+    if (!estado.usar.respaldos) estado.pestana = 'todos';
     const sinRespaldo = delMes.filter((m) => !tieneRespaldo(m)).length;
     const pestanas = [
       { id: 'todos', nombre: 'Todos', cuenta: delMes.length },
@@ -2006,7 +2074,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     }
     partes.push(crear('section', { class: 'seccion', 'aria-labelledby': 'tit-lista' }, [
       crear('div', { class: 'seccion-cabecera' }, cabecera),
-      elegida || marca ? null : crear('div', { class: 'pestanas', role: 'group', 'aria-label': 'Mostrar' }, pestanas),
+      conPestanas ? crear('div', { class: 'pestanas', role: 'group', 'aria-label': 'Mostrar' }, pestanas) : null,
       ...bloques,
     ]));
     return partes;
@@ -2151,7 +2219,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   }
   function seccionPresupuestos(gastos) {
     // Los presupuestos son por categoría: sin categorías no se muestran (quedan guardados).
-    if (!estado.usarCategorias) return null;
+    if (!estado.usar.presupuestos || !estado.usar.categorias) return null;
     const vigentes = presupuestosVigentes();
     if (vigentes.length === 0) return null;
     const filas = vigentes.map(({ categoria: c, tope }) => {
@@ -2370,8 +2438,9 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   function crearExcel(lista, descripcion) {
     const fechaExcel = (iso) => { const [a, m, d] = iso.split('-').map(Number); return { v: Date.UTC(a, m - 1, d) / 86400000 + 25569, s: 2 }; };
     // Con las categorías apagadas, la columna y los totales por categoría no salen.
-    const conCategorias = estado.usarCategorias;
-    const sinColumnaCategoria = (fila) => (conCategorias ? fila : fila.filter((_, i) => i !== 2));
+    const conCategorias = estado.usar.categorias;
+    const conRespaldos = estado.usar.respaldos || lista.some(tieneRespaldo);
+    const sinColumnaCategoria = (fila) => fila.filter((_, i) => (conCategorias || i !== 2) && (conRespaldos || i !== 7));
     const movimientos = [sinColumnaCategoria(['Fecha', 'Tipo', 'Categoría', 'Etiqueta', 'Cuenta', 'En qué / de dónde', 'Valor', 'Respaldo']).map(N)];
     for (const m of lista.slice().sort((a, b) => -porFechaReciente(a, b))) {
       movimientos.push(sinColumnaCategoria([fechaExcel(m.fecha), m.tipo === 'ingreso' ? 'Ingreso' : 'Gasto', categoriaDe(m).nombre, etiquetaDe(m) ? etiquetaDe(m).nombre : '', cuentaDe(m) ? cuentaDe(m).nombre : '', m.concepto || '', PESOS(m.monto), tieneRespaldo(m) ? 'Sí' : 'No']));
@@ -2541,7 +2610,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
     // Totales por categoría
     for (const [tipo, delTipo, total] of [['gasto', gastos, totalGastos], ['ingreso', ingresos, totalIngresos]]) {
-      if (total === 0 || !estado.usarCategorias) continue;
+      if (total === 0 || !estado.usar.categorias) continue;
       const filas = categoriasDe(tipo)
         .map((c) => ({ nombre: c.nombre, total: sumar(delTipo.filter((m) => categoriaDe(m).id === c.id)) }))
         .filter((c) => c.total > 0)
@@ -2589,12 +2658,13 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     // Movimientos, del más antiguo al más reciente. Las columnas de etiqueta y cuenta solo salen si se usan.
     const hayEtiquetas = lista.some((m) => etiquetaDe(m));
     const hayCuentas = lista.some((m) => cuentaDe(m));
-    const medias = estado.usarCategorias ? [['Categoría', 1, (m) => categoriaDe(m).nombre]] : [];
+    const medias = estado.usar.categorias ? [['Categoría', 1, (m) => categoriaDe(m).nombre]] : [];
     if (hayEtiquetas) medias.push(['Etiqueta', 1.1, (m) => (etiquetaDe(m) ? etiquetaDe(m).nombre : '')]);
     if (hayCuentas) medias.push(['Cuenta', 0.9, (m) => (cuentaDe(m) ? cuentaDe(m).nombre : '')]);
     medias.push(['En qué / de dónde', hayEtiquetas || hayCuentas ? 1.5 : 1.8, (m) => m.concepto || '']);
     const COLUMNAS = [['Fecha', 0, 58, (m) => `${m.fecha.slice(8)}/${m.fecha.slice(5, 7)}/${m.fecha.slice(0, 4)}`], ['Tipo', 60, 42, (m) => (m.tipo === 'ingreso' ? 'Ingreso' : 'Gasto')]];
-    const libre = 404 - 104; // lo que queda entre «Tipo» y «Respaldo»
+    const conRespaldos = estado.usar.respaldos || lista.some(tieneRespaldo);
+    const libre = 404 - 104 + (conRespaldos ? 0 : 46); // lo que queda entre «Tipo» y «Respaldo» (o «Valor», si no hay respaldos)
     const pesos = medias.reduce((t, c) => t + c[1], 0);
     let x0 = 104;
     for (const [rotulo, peso, valor] of medias) {
@@ -2602,7 +2672,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       COLUMNAS.push([rotulo, x0, ancho - 6, valor]);
       x0 += ancho;
     }
-    COLUMNAS.push(['Respaldo', 406, 40, (m) => (tieneRespaldo(m) ? 'Sí' : 'No')]);
+    if (conRespaldos) COLUMNAS.push(['Respaldo', 406, 40, (m) => (tieneRespaldo(m) ? 'Sí' : 'No')]);
     const cabeceraTabla = () => {
       for (const [rotulo, x] of COLUMNAS) texto(rotulo, M + x, y, { cuerpo: 8.5, negrita: true, color: SUAVE });
       texto('Valor', ANCHO - M, y, { cuerpo: 8.5, negrita: true, color: SUAVE, derecha: true });
@@ -2696,9 +2766,11 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const [anio] = estado.mes.split('-').map(Number);
     $('mes-titulo').replaceChildren(mayuscula(nombreDelMes(estado.mes)), crear('small', { text: String(anio) }));
     $('mes-hoy').hidden = estado.mes === mesDe(hoyISO());
-    for (const vista of ['resumen', 'calendario']) $(`nav-${vista}`).setAttribute('aria-current', estado.vista === vista ? 'page' : 'false');
+    if (estado.vista === 'calendario' && !estado.usar.calendario) estado.vista = 'resumen';
+    $('nav-calendario').hidden = !estado.usar.calendario;
+    for (const vista of ['resumen', 'totales', 'calendario']) $(`nav-${vista}`).setAttribute('aria-current', estado.vista === vista ? 'page' : 'false');
     const delMes = estado.movimientos.filter((m) => mesDe(m.fecha) === estado.mes).sort(porFechaReciente);
-    const partes = estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes);
+    const partes = estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes, estado.vista === 'totales' ? 'totales' : 'inicio');
     $('contenido').replaceChildren(...partes.filter(Boolean));
     pintarAvisoCopia();
   }
@@ -2707,17 +2779,18 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   $('mes-ant').addEventListener('click', () => cambiarMes(moverMes(estado.mes, -1)));
   $('mes-sig').addEventListener('click', () => cambiarMes(moverMes(estado.mes, 1)));
   $('mes-hoy').addEventListener('click', () => { estado.dia = hoyISO(); cambiarMes(mesDe(hoyISO())); });
-  const cambiarVista = (vista) => { estado.vista = vista; pintar(); window.scrollTo(0, 0); };
+  const cambiarVista = (vista) => { estado.vista = vista; estado.categoria = null; estado.marca = null; estado.verDesglose = false; pintar(); window.scrollTo(0, 0); };
   $('nav-resumen').addEventListener('click', () => cambiarVista('resumen'));
   $('nav-calendario').addEventListener('click', () => cambiarVista('calendario'));
+  $('nav-totales').addEventListener('click', () => cambiarVista('totales'));
 
   // ---------- Formulario de gasto o ingreso ----------
   const chips = $('f-chips');
   function pintarChips(tipo, elegida) {
     const lista = categoriasParaElegir(tipo, elegida);
     // Con las categorías apagadas el campo no se ve: lo nuevo queda en «Otros» y lo que ya tenía categoría la conserva.
-    $('f-cat-campo').hidden = !estado.usarCategorias;
-    const marcada = lista.some((c) => c.id === elegida) ? elegida : (estado.usarCategorias ? lista[0].id : ID_OTROS[tipo]);
+    $('f-cat-campo').hidden = !estado.usar.categorias;
+    const marcada = lista.some((c) => c.id === elegida) ? elegida : (estado.usar.categorias ? lista[0].id : ID_OTROS[tipo]);
     const piezas = lista.map((c) => crear('label', { class: 'chip' }, [
       crear('input', { type: 'radio', name: 'categoria', value: c.id, id: `f-cat-${c.id}`, class: 'vh', checked: c.id === marcada }),
       crear('span', { class: 'chip-caja' }, [circulo(c, true), c.nombre]),
@@ -2744,7 +2817,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('f-cta-rotulo').textContent = esIngreso ? '¿Dónde lo recibiste?' : '¿Con qué pagaste?';
     // «Se repite cada mes» solo aplica a gastos que todavía no son un gasto fijo.
     const fijo = !esIngreso && formulario.fijoId ? estado.fijos.find((f) => f.id === formulario.fijoId) : null;
-    $('f-fijo-caja').hidden = esIngreso || !!fijo;
+    $('f-fijo-caja').hidden = esIngreso || !!fijo || !estado.usar.fijos;
     if ($('f-fijo-caja').hidden) $('f-fijo').checked = false;
     $('f-fijo-nota').hidden = !fijo;
     $('f-fijo-nota').textContent = fijo ? `Es el pago del gasto fijo «${fijo.nombre}».` : '';
@@ -2811,9 +2884,9 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     caja.replaceChildren(...lista.map((g) => {
       const m = g.ultimo;
       const c = categoriaDe(m);
-      const marca = estado.usarCategorias ? c.nombre : (etiquetaDe(m) ? etiquetaDe(m).nombre : '');
+      const marca = estado.usar.categorias ? c.nombre : (etiquetaDe(m) ? etiquetaDe(m).nombre : '');
       const boton = crear('button', { type: 'button', 'aria-label': `Usar «${m.concepto}»${marca ? `, ${marca}` : ''}, ${dinero(m.monto)}` }, [
-        estado.usarCategorias ? crear('span', { 'aria-hidden': 'true', text: c.dibujo }) : (etiquetaDe(m) ? puntoEtiqueta(etiquetaDe(m)) : null),
+        estado.usar.categorias ? crear('span', { 'aria-hidden': 'true', text: c.dibujo }) : (etiquetaDe(m) ? puntoEtiqueta(etiquetaDe(m)) : null),
         crear('span', { text: m.concepto }),
       ]);
       boton.addEventListener('click', () => {
@@ -2894,6 +2967,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('f-fecha').value = base.fecha || fechaNueva;
     $('f-fijo').checked = false;
     ponerTipo(base.tipo === 'ingreso' ? 'ingreso' : 'gasto', mov ? categoriaDe(mov).id : base.categoria || null);
+    // El respaldo de pago es una función extra; si lo que se edita ya tiene uno, se muestra de todos modos.
+    $('f-respaldo-campo').hidden = !estado.usar.respaldos && !(mov && tieneRespaldo(mov));
     pintarCuentasFormulario();
     pintarEtiquetasFormulario();
     $('f-foto').value = '';
@@ -2967,12 +3042,16 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     );
     $('det-datos').replaceChildren(
       datoDetalle(esIngreso ? 'De dónde vino' : 'En qué se gastó', mov.concepto || 'Sin descripción', !mov.concepto),
-      estado.usarCategorias ? datoDetalle('Categoría', c.nombre) : '',
+      estado.usar.categorias ? datoDetalle('Categoría', c.nombre) : '',
       etiquetaDe(mov) ? crear('div', null, [crear('dt', { text: 'Etiqueta' }), crear('dd', { class: 'det-etq' }, [puntoEtiqueta(etiquetaDe(mov)), etiquetaDe(mov).nombre])]) : '',
       cuentaDe(mov) ? crear('div', null, [crear('dt', { text: esIngreso ? 'Recibido en' : 'Pagado con' }), crear('dd', { class: 'det-etq' }, [marcaCuenta(cuentaDe(mov)), cuentaDe(mov).nombre])]) : '',
       datoDetalle('Fecha', fechaCompleta(mov.fecha)),
       ...(fijoDelMov ? [datoDetalle('Gasto fijo', `Día ${fijoDelMov.dia} de cada mes`)] : []),
     );
+    const sinRespaldos = !estado.usar.respaldos && !tieneRespaldo(mov);
+    $('det-respaldo-campo').hidden = sinRespaldos;
+    $('btn-det-compartir').hidden = sinRespaldos;
+    $('det-acciones').classList.toggle('solo', sinRespaldos);
     const ayuda = $('det-foto-ayuda');
     ayuda.classList.remove('error');
     ayuda.textContent = tieneRespaldo(mov) ? 'Abriendo el respaldo…' : `Este ${nombre} no tiene respaldo de pago.`;
@@ -3219,7 +3298,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const texto = [
       `${esIngreso ? 'Ingreso' : 'Gasto'}: ${nombreDeMov(mov)}`,
       `Valor: ${dinero(mov.monto)}`,
-      estado.usarCategorias ? `Categoría: ${c.nombre}` : '',
+      estado.usar.categorias ? `Categoría: ${c.nombre}` : '',
       etiquetaDe(mov) ? `Etiqueta: ${etiquetaDe(mov).nombre}` : '',
       cuentaDe(mov) ? `${esIngreso ? 'Recibido en' : 'Pagado con'}: ${cuentaDe(mov).nombre}` : '',
       `Fecha: ${fechaCompleta(mov.fecha)}`,
@@ -3534,21 +3613,48 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
   // ---------- Categorías en «Más»: editar, agregar y apagar ----------
   function pintarMisCategorias() {
-    const usar = estado.usarCategorias;
-    const apagadas = [...categoriasDe('gasto'), ...categoriasDe('ingreso')].filter((c) => c.apagada).length;
-    $('a-usar-cats').checked = usar;
-    $('a-cats-texto').textContent = usar
-      ? `Cada gasto lleva una categoría (Mercado, Salud…) además de su etiqueta. Si te basta con las etiquetas, apágalas.${apagadas > 0 ? ` Tienes ${plural(apagadas, 'categoría escondida', 'categorías escondidas')}.` : ''}`
-      : 'Están apagadas: la app no las pide al anotar ni las muestra, y todo se organiza con tus etiquetas. Lo que ya tenía categoría la conserva por si las vuelves a encender.';
-    $('btn-categorias').hidden = !usar;
-    // Los presupuestos son por categoría, así que van y vuelven con ellas.
-    $('bloque-presupuestos').hidden = !usar;
+    const escondidas = [...categoriasDe('gasto'), ...categoriasDe('ingreso')].filter((c) => c.apagada).length;
+    $('a-cats-texto').textContent = `Cambia el nombre o el emoji de las categorías, agrega nuevas y esconde las que no uses.${escondidas > 0 ? ` Tienes ${plural(escondidas, 'escondida', 'escondidas')}.` : ''}`;
   }
-  $('a-usar-cats').addEventListener('change', () => {
-    ponerUsarCategorias($('a-usar-cats').checked);
-    pintarMisCategorias();
+  // Los bloques de las funciones extra solo se ven en «Más» cuando están encendidas.
+  function pintarBloquesExtra() {
+    $('bloque-fijos').hidden = !estado.usar.fijos;
+    $('bloque-presupuestos').hidden = !estado.usar.presupuestos;
+    $('bloque-categorias').hidden = !estado.usar.categorias;
+    const encendidas = EXTRAS.filter(([clave]) => estado.usar[clave]).map((x) => x[1].toLowerCase());
+    $('a-extras-texto').textContent = encendidas.length === 0
+      ? 'Fotos de respaldo, gastos fijos, calendario, categorías y presupuestos. Están apagadas para que la app sea sencilla.'
+      : `Encendidas: ${encendidas.join(', ')}.`;
+  }
+  function pintarExtras() {
+    $('extras-lista').replaceChildren(...EXTRAS.map(([clave, nombre, texto]) => {
+      const interruptor = crear('input', { type: 'checkbox', role: 'switch', class: 'interruptor', id: `extra-${clave}`, checked: estado.usar[clave] });
+      interruptor.addEventListener('change', () => {
+        ponerExtra(clave, interruptor.checked);
+        pintarExtras();
+        $(`extra-${clave}`).focus();
+      });
+      return crear('li', null, [crear('label', { for: `extra-${clave}` }, [crear('strong', { text: nombre }), crear('small', { text: texto })]), interruptor]);
+    }));
+  }
+  function abrirExtras() {
+    pintarExtras();
+    $('hoja-ajustes').inert = true;
+    $('hoja-extras').hidden = false;
+    $('hoja-extras').scrollTop = 0;
+    $('extras-titulo').focus();
+  }
+  function cerrarExtras() {
+    $('hoja-extras').hidden = true;
+    $('hoja-ajustes').inert = false;
+    pintarBloquesExtra();
     pintarMisFijos();
-  });
+    pintarMisPresupuestos();
+    pintarMisCategorias();
+    $('btn-extras').focus();
+  }
+  $('btn-extras').addEventListener('click', abrirExtras);
+  $('extras-cerrar').addEventListener('click', cerrarExtras);
   function pintarListaCategorias() {
     $('cats-grupos').replaceChildren(...['gasto', 'ingreso'].map((tipo) => {
       const filas = categoriasDe(tipo).map((c) => {
@@ -3640,8 +3746,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('fijo-ayuda').classList.remove('error');
     const paraElegir = categoriasParaElegir('gasto', f ? categoriaDeFijo(f).id : null);
     $('fijo-categoria').replaceChildren(...paraElegir.map((c) => crear('option', { value: c.id, text: `${c.dibujo} ${c.nombre}` })));
-    $('fijo-categoria').value = f ? categoriaDeFijo(f).id : (estado.usarCategorias ? paraElegir[0].id : ID_OTROS.gasto);
-    $('fijo-cat-campo').hidden = !estado.usarCategorias;
+    $('fijo-categoria').value = f ? categoriaDeFijo(f).id : (estado.usar.categorias ? paraElegir[0].id : ID_OTROS.gasto);
+    $('fijo-cat-campo').hidden = !estado.usar.categorias;
     $('fijo-dia').value = String(f ? f.dia : Number(hoyISO().slice(8)));
     $('hoja-ajustes').inert = true;
     $('hoja-fijo').hidden = false;
@@ -3991,6 +4097,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('a-copia-ayuda').textContent = '';
     $('a-copia-ayuda').classList.remove('error');
     pintarReporte();
+    pintarBloquesExtra();
     pintarMisFijos();
     pintarMisPresupuestos();
     pintarMisCuentas();
@@ -4033,7 +4140,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       const fotos = await leerTodo('fotos');
       const fotosTexto = [];
       for (const f of fotos) fotosTexto.push({ id: f.id, tipo: f.tipo, nombre: f.nombre || '', b64: await aBase64(f.datos) });
-      const contenido = JSON.stringify({ app: 'mis-gastos', version: 5, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: [...estado.categoriasPropias, ...Object.values(estado.cambiosFijas)], fijos: estado.fijos, presupuestos: estado.presupuestos, etiquetas: estado.etiquetas, cuentas: estado.cuentas, ajustes: { usarCategorias: estado.usarCategorias }, fotos: fotosTexto });
+      const contenido = JSON.stringify({ app: 'mis-gastos', version: 5, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: [...estado.categoriasPropias, ...Object.values(estado.cambiosFijas)], fijos: estado.fijos, presupuestos: estado.presupuestos, etiquetas: estado.etiquetas, cuentas: estado.cuentas, ajustes: { usar: estado.usar }, fotos: fotosTexto });
       const archivo = new File([contenido], `mis-gastos-copia-${hoyISO()}.json`, { type: 'application/json' });
       let cancelado = false;
       let compartido = false;
@@ -4170,8 +4277,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       estado.presupuestos = await leerTodo('presupuestos');
       estado.etiquetas = await leerTodo('etiquetas');
       estado.cuentas = await leerTodo('cuentas');
-      // Si la copia dice si se usan categorías o no, se deja igual que estaba allá.
-      if (datos.ajustes && typeof datos.ajustes.usarCategorias === 'boolean') ponerUsarCategorias(datos.ajustes.usarCategorias);
+      // Si la copia dice qué funciones extra estaban encendidas, se dejan igual que allá.
+      const ajustes = datos.ajustes && typeof datos.ajustes === 'object' ? datos.ajustes : {};
+      if (ajustes.usar && typeof ajustes.usar === 'object') {
+        for (const [clave] of EXTRAS) if (typeof ajustes.usar[clave] === 'boolean') ponerExtra(clave, ajustes.usar[clave]);
+      }
+      pintarBloquesExtra();
       // Lo recuperado ya está en un archivo, así que cuenta como copia reciente.
       ponerMarca(CLAVE_COPIA, Date.now());
       pintarUltimaCopia();
@@ -4210,6 +4321,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     if (!$('confirmar').hidden) cerrarConfirmar(false);
     else if (!$('velo-cat').hidden) cerrarCategoria();
     else if (!$('hoja-categorias').hidden) cerrarCategorias();
+    else if (!$('hoja-extras').hidden) cerrarExtras();
     else if (!$('hoja-etiqueta').hidden) cerrarEtiqueta();
     else if (!$('hoja-cuenta').hidden) cerrarCuenta();
     else if (!$('hoja-fijo').hidden) cerrarFijo();
