@@ -410,7 +410,7 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
   width: 100%;
   max-width: 520px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
   background: var(--tarjeta);
   border-radius: 28px 28px 0 0;
@@ -558,19 +558,56 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
 .marca small { display: block; font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
 .nota-fijo { padding: 12px 16px; border-radius: 16px; background: var(--acento-tenue); font-size: var(--t-chico); font-weight: 700; }
 
-/* Historial: buscador y filtros */
+/* Fechas del reporte (en «Más») */
 .filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .filtro { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .filtro label { padding: 0 4px; font-size: var(--t-mini); font-weight: 700; color: var(--tinta-suave); }
 .filtro .entrada { min-height: 52px; padding-top: 8px; padding-bottom: 8px; padding-left: 14px; border-radius: 16px; font-size: var(--t-chico); }
 .filtro input.entrada { font-weight: 700; }
-.h-resumen { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; }
-.h-resumen strong { font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; }
-.h-resumen span { font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
-.h-resumen .ingreso { color: var(--bien); }
-.h-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.h-acciones .boton { min-height: 52px; font-size: var(--t-chico); padding: 8px 10px; }
-.h-acciones .boton:only-child, .h-acciones .boton:nth-child(3) { grid-column: 1 / -1; }
+.bloque .campo label { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-suave); }
+.bloque .entrada { background-color: var(--panel); box-shadow: none; }
+.bloque .r-cuenta { color: var(--tinta); font-weight: 700; }
+
+/* Categorías: lista para editar, agregar y apagar */
+#cats-grupos { display: flex; flex-direction: column; gap: 28px; }
+.cats-grupo { display: flex; flex-direction: column; gap: 12px; }
+.cats-grupo h3 { padding: 0 4px; font-weight: 800; font-size: var(--t-medio); letter-spacing: -.02em; }
+.cats-lista { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 4px 16px; list-style: none; }
+.cats-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 66px; padding: 8px 0; }
+.cats-lista .ico { width: 40px; height: 40px; font-size: 21px; }
+.cats-lista .boton-texto { padding-left: 6px; padding-right: 6px; }
+.cats-lista li + li { border-top: 1px solid var(--linea); }
+.cats-lista strong { display: block; font-weight: 800; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.cats-lista small { display: block; font-size: var(--t-chico); font-weight: 600; color: var(--tinta-suave); }
+.cats-lista li.apagada .ico, .cats-lista li.apagada strong { opacity: .45; }
+.interruptor {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 54px; height: 32px;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tinta-suave) 55%, var(--tarjeta));
+  transition: background .15s;
+}
+/* El dedo no tiene que atinarle justo: el área que responde es más grande que el dibujo. */
+.interruptor::before { content: ""; position: absolute; inset: -8px -6px; }
+.interruptor::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  transition: transform .15s;
+}
+.interruptor:checked { background: var(--acento); }
+.interruptor:checked::after { transform: translateX(22px); }
+.interruptor:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+#tit-lista { scroll-margin-top: calc(16px + env(safe-area-inset-top)); }
 
 /* Por pagar (gastos fijos) */
 .fila-meta .vencido { color: var(--peligro); font-weight: 800; }
@@ -618,7 +655,6 @@ button.etq[aria-pressed="true"] { border-color: var(--acento); font-weight: 800;
 .det-etq { display: inline-flex; align-items: center; gap: 8px; }
 .dia-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .dia-titulo span { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.filtro.ancho { grid-column: 1 / -1; }
 .etq-lista { display: flex; flex-direction: column; padding: 6px; }
 .etq-fila {
   display: grid;
@@ -633,7 +669,7 @@ button.etq[aria-pressed="true"] { border-color: var(--acento); font-weight: 800;
   background: none;
   text-align: left;
 }
-.etq-fila:active { background: var(--acento-tenue); }
+.etq-fila:active, .etq-fila[aria-pressed="true"] { background: var(--acento-tenue); }
 .etq-fila .etq-punto { width: 14px; height: 14px; }
 .etq-fila-nombre { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .etq-fila-monto { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -700,7 +736,7 @@ button.etq.cta[aria-pressed="true"] { background: var(--acento-tenue); }
   padding: 12px 18px;
   border: 2px solid transparent;
   border-radius: 18px;
-  background: var(--tarjeta);
+  background-color: var(--tarjeta);
   box-shadow: var(--sombra);
   font-size: var(--t-medio);
   font-weight: 600;
@@ -1001,6 +1037,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   background: linear-gradient(to bottom, transparent, var(--panel) 30%);
 }
 .cat-pie .cat-vista { font-size: 24px; line-height: 1; }
+.cat-pie .boton.peligro { margin-top: 6px; }
 .toast {
   position: fixed;
   left: 50%;
@@ -1019,7 +1056,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 }
 .toast.fuera { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .toast, .dona circle { transition: none; }
+  .toast, .dona circle, .interruptor, .interruptor::after { transition: none; }
   .boton:active, .nav-mas:active .mas { transform: none; }
 }
 </style>
@@ -1074,17 +1111,13 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9.500h12V10"/></svg>
       Resumen
     </button>
-    <button type="button" class="nav-boton" id="nav-historial">
-      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>
-      Historial
+    <button type="button" class="nav-boton" id="nav-calendario">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>
+      Calendario
     </button>
     <button type="button" class="nav-boton nav-mas" id="btn-agregar" aria-label="Agregar un gasto o un ingreso">
       <span class="mas"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
       Agregar
-    </button>
-    <button type="button" class="nav-boton" id="nav-calendario">
-      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>
-      Calendario
     </button>
     <button type="button" class="nav-boton" id="nav-ajustes">
       <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
@@ -1219,6 +1252,22 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       </button>
     </div>
 
+    <div class="tarjeta bloque" id="bloque-reporte">
+      <h3>Descargar reporte</h3>
+      <p>Baja lo que has anotado en PDF o en Excel, para imprimirlo, guardarlo o enviarlo.</p>
+      <div class="campo">
+        <label for="r-periodo">¿De qué fechas?</label>
+        <select class="entrada selector" id="r-periodo"></select>
+      </div>
+      <div class="filtros" id="r-fechas" hidden>
+        <div class="filtro"><label for="r-desde">Desde</label><input class="entrada" id="r-desde" type="date"></div>
+        <div class="filtro"><label for="r-hasta">Hasta</label><input class="entrada" id="r-hasta" type="date"></div>
+      </div>
+      <p class="r-cuenta" id="r-cuenta" role="status"></p>
+      <button type="button" class="boton secundario" id="btn-pdf">Descargar PDF</button>
+      <button type="button" class="boton secundario" id="btn-excel">Descargar Excel</button>
+    </div>
+
     <div class="tarjeta bloque">
       <h3>Gastos fijos</h3>
       <p id="a-fijos-vacio">Anota aquí lo que pagas todos los meses (arriendo, servicios, seguros…). Cada mes aparecerán en «Por pagar» hasta que anotes el pago.</p>
@@ -1233,6 +1282,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     </div>
 
     <div class="tarjeta bloque">
+      <h3>Categorías</h3>
+      <p id="a-cats-texto"></p>
+      <button type="button" class="boton secundario" id="btn-categorias">Editar categorías</button>
+    </div>
+
+    <div class="tarjeta bloque">
       <h3>Cuentas</h3>
       <p id="a-cta-texto"></p>
       <ul class="mis-cats" id="a-cuentas"></ul>
@@ -1244,12 +1299,6 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p id="a-etq-texto"></p>
       <div class="etqs" id="a-etiquetas"></div>
       <button type="button" class="boton secundario" id="btn-etiqueta-nueva">Nueva etiqueta</button>
-    </div>
-
-    <div class="tarjeta bloque">
-      <h3>Mis categorías</h3>
-      <p id="a-cats-vacio">Aún no has creado categorías. Puedes crear una al anotar un gasto o un ingreso, con el botón «Nueva».</p>
-      <ul class="mis-cats" id="a-cats"></ul>
     </div>
 
     <div class="tarjeta bloque" id="bloque-copia">
@@ -1284,6 +1333,20 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <button type="submit" class="boton" id="presu-guardar">Guardar presupuestos</button>
     </div>
   </form>
+</section>
+
+<!-- Hoja: categorías (editar, agregar y apagar) -->
+<section class="hoja hoja-encima" id="hoja-categorias" role="dialog" aria-modal="true" aria-labelledby="cats-titulo" hidden>
+  <div class="hoja-dentro">
+    <div class="hoja-cabecera">
+      <h2 id="cats-titulo" tabindex="-1">Categorías</h2>
+      <button type="button" class="redondo" id="cats-cerrar" aria-label="Cerrar">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="presu-intro">Apaga las que no uses para que no aparezcan al anotar. Lo que ya anotaste con ellas no se borra.</p>
+    <div id="cats-grupos"></div>
+  </div>
 </section>
 
 <!-- Hoja: cuenta (nueva / editar) -->
@@ -1387,7 +1450,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   <div class="visor-lienzo"><img id="visor-img" alt="Respaldo de pago en grande"></div>
 </div>
 
-<!-- Nueva categoría -->
+<!-- Categoría (nueva / editar) -->
 <section class="hoja hoja-cat" id="velo-cat" role="dialog" aria-modal="true" aria-labelledby="cat-titulo" hidden>
   <form class="hoja-dentro" id="form-cat" novalidate autocomplete="off">
     <div class="hoja-cabecera">
@@ -1418,7 +1481,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     </div>
 
     <div class="cat-pie">
-      <button type="submit" class="boton"><span class="cat-vista" aria-hidden="true"></span>Crear categoría</button>
+      <button type="submit" class="boton"><span class="cat-vista" aria-hidden="true"></span><span id="cat-guardar-texto">Crear categoría</span></button>
+      <button type="button" class="boton peligro" id="cat-eliminar" hidden>Eliminar esta categoría</button>
     </div>
   </form>
 </section>
@@ -1541,13 +1605,15 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   const estado = {
     movimientos: [],
     categoriasPropias: [],
+    cambiosFijas: {},     // cambios a las categorías que trae la app, por id: { id, nombre, dibujo, apagada }
     fijos: [],            // gastos que se repiten cada mes
     presupuestos: [],     // tope mensual por categoría de gasto: { id: categoría, monto }
     etiquetas: [],        // etiquetas propias con color: { id, nombre, tono, creado }
     cuentas: [],          // con qué se paga: { id, nombre, tipo, creado }. Sin saldo.
     desglose: 'categoria', // qué muestra «Gastos por…» en el resumen: 'categoria' | 'etiqueta' | 'cuenta'
     verDesglose: false,   // mostrar la lista completa de etiquetas o cuentas del mes
-    vista: 'resumen',     // 'resumen' | 'historial' | 'calendario'
+    marca: null,          // etiqueta o cuenta elegida en «Gastos por…»: { campo, id }
+    vista: 'resumen',     // 'resumen' | 'calendario'
     verPagados: false,    // mostrar los gastos fijos ya pagados del mes
     mes: mesDe(hoyISO()),
     dia: hoyISO(),        // día elegido en el calendario
@@ -1556,12 +1622,29 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   };
   const formulario = { id: null, tipo: 'gasto', fijoId: null, etiqueta: null, verEtiquetas: false, cuenta: null, adjuntos: [], adjuntosAntes: [], carga: null, cargaFallida: false, sesion: 0, guardando: false };
 
+  const esFija = (id) => CATEGORIAS_FIJAS.some((c) => c.id === id);
+  // Las categorías que trae la app se pueden renombrar o apagar; el cambio se guarda aparte, con el mismo id.
+  // «Otros» no se apaga: ahí cae lo que se queda sin categoría.
+  const fijaConCambios = (c) => {
+    const x = estado.cambiosFijas[c.id];
+    return x ? { ...c, nombre: x.nombre || c.nombre, dibujo: x.dibujo || c.dibujo, apagada: !!x.apagada && c.id !== ID_OTROS[c.tipo] } : c;
+  };
+  function ponerCategoriasGuardadas(lista) {
+    estado.categoriasPropias = lista.filter((c) => !esFija(c.id));
+    estado.cambiosFijas = Object.fromEntries(lista.filter((c) => esFija(c.id)).map((c) => [c.id, c]));
+  }
+  // Todas, encendidas o no: lo ya anotado se sigue mostrando con su categoría.
   const categoriasDe = (tipo) => {
-    const fijas = CATEGORIAS_FIJAS.filter((c) => c.tipo === tipo);
+    const fijas = CATEGORIAS_FIJAS.filter((c) => c.tipo === tipo).map(fijaConCambios);
     const propias = estado.categoriasPropias.filter((c) => c.tipo === tipo).sort((a, b) => a.creado - b.creado);
     return [...fijas.slice(0, -1), ...propias, fijas[fijas.length - 1]];
   };
-  const buscarCategoria = (id) => CATEGORIAS_FIJAS.find((c) => c.id === id) || estado.categoriasPropias.find((c) => c.id === id);
+  // Para elegir al anotar: solo las encendidas, más la que ya tenía lo que se está cambiando.
+  const categoriasParaElegir = (tipo, conservar) => categoriasDe(tipo).filter((c) => !c.apagada || c.id === conservar);
+  const buscarCategoria = (id) => {
+    const fija = CATEGORIAS_FIJAS.find((c) => c.id === id);
+    return fija ? fijaConCambios(fija) : estado.categoriasPropias.find((c) => c.id === id);
+  };
   // Si la categoría de un movimiento se borró, se muestra como «Otros».
   const categoriaDe = (mov) => {
     const c = buscarCategoria(mov.categoria);
@@ -1745,6 +1828,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   }
   function elegirCategoriaGrafica(id) {
     estado.categoria = estado.categoria === id ? null : id;
+    estado.marca = null;
     if (estado.categoria) estado.pestana = 'todos';
     pintar();
   }
@@ -1820,7 +1904,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       if (!opciones.some((o) => o[0] === estado.desglose)) estado.desglose = 'categoria';
       const pestanasDesglose = opciones.length < 2 ? null : crear('div', { class: 'pestanas desglose-pestanas', role: 'group', 'aria-label': 'Ver los gastos por' }, opciones.map(([id, nombre]) => {
         const b = crear('button', { type: 'button', class: 'pestana', id: `desglose-${id}`, 'aria-pressed': String(estado.desglose === id), text: nombre });
-        b.addEventListener('click', () => { estado.desglose = id; estado.categoria = null; estado.verDesglose = false; pintar(); });
+        b.addEventListener('click', () => { estado.desglose = id; estado.categoria = null; estado.marca = null; estado.verDesglose = false; pintar(); });
         return b;
       }));
       const cuerpo = estado.desglose === 'etiqueta' ? porEtiqueta : (estado.desglose === 'cuenta' ? porCuenta : [
@@ -1839,10 +1923,19 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
     // Movimientos del mes
     const elegida = estado.categoria ? buscarCategoria(estado.categoria) : null;
-    const cabecera = [crear('h2', { id: 'tit-lista', text: elegida ? `Gastos de ${elegida.nombre}` : 'Movimientos' })];
-    if (elegida) {
-      const todos = crear('button', { type: 'button', class: 'boton-texto', text: 'Ver todos' });
-      todos.addEventListener('click', () => { estado.categoria = null; pintar(); });
+    // También se pueden ver solo los gastos de una etiqueta o de una cuenta.
+    let marca = !elegida && estado.marca && estado.marca.campo === estado.desglose ? estado.marca : null;
+    const cosaMarcada = marca && marca.id !== 'ninguna' ? (marca.campo === 'etiqueta' ? buscarEtiqueta(marca.id) : buscarCuenta(marca.id)) : null;
+    const deLaMarca = (m) => m.tipo === 'gasto' && (marca.id === 'ninguna' ? !(marca.campo === 'etiqueta' ? etiquetaDe(m) : cuentaDe(m)) : m[marca.campo] === marca.id);
+    if (marca && ((marca.id !== 'ninguna' && !cosaMarcada) || !delMes.some(deLaMarca))) marca = null;
+    estado.marca = marca;
+    const tituloLista = elegida ? `Gastos de ${elegida.nombre}`
+      : (!marca ? 'Movimientos'
+        : (marca.id === 'ninguna' ? `Gastos sin ${marca.campo}` : `Gastos ${marca.campo === 'cuenta' ? 'con' : 'de'} ${cosaMarcada.nombre}`));
+    const cabecera = [crear('h2', { id: 'tit-lista', text: tituloLista })];
+    if (elegida || marca) {
+      const todos = crear('button', { type: 'button', class: 'boton-texto', id: 'btn-ver-todos', text: 'Ver todos' });
+      todos.addEventListener('click', () => { estado.categoria = null; estado.marca = null; pintar(); });
       cabecera.push(todos);
     }
     const sinRespaldo = delMes.filter((m) => !tieneRespaldo(m)).length;
@@ -1853,11 +1946,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       { id: 'sin', nombre: 'Sin respaldo', cuenta: sinRespaldo },
     ].map((p) => {
       const b = crear('button', { type: 'button', class: 'pestana', 'aria-pressed': estado.pestana === p.id ? 'true' : 'false' }, [p.nombre, crear('b', { text: String(p.cuenta) })]);
-      b.addEventListener('click', () => { estado.pestana = p.id; if (p.id !== 'todos') estado.categoria = null; pintar(); });
+      b.addEventListener('click', () => { estado.pestana = p.id; estado.marca = null; if (p.id !== 'todos') estado.categoria = null; pintar(); });
       return b;
     });
     const visibles = delMes.filter((m) => {
       if (elegida) return m.tipo === 'gasto' && categoriaDe(m).id === elegida.id;
+      if (marca) return deLaMarca(m);
       if (estado.pestana === 'gastos') return m.tipo === 'gasto';
       if (estado.pestana === 'ingresos') return m.tipo === 'ingreso';
       if (estado.pestana === 'sin') return !tieneRespaldo(m);
@@ -1883,7 +1977,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     }
     partes.push(crear('section', { class: 'seccion', 'aria-labelledby': 'tit-lista' }, [
       crear('div', { class: 'seccion-cabecera' }, cabecera),
-      elegida ? null : crear('div', { class: 'pestanas', role: 'group', 'aria-label': 'Mostrar' }, pestanas),
+      elegida || marca ? null : crear('div', { class: 'pestanas', role: 'group', 'aria-label': 'Mostrar' }, pestanas),
       ...bloques,
     ]));
     return partes;
@@ -2019,8 +2113,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
   // ---------- Presupuestos: cuánto va gastado de cada tope en el mes ----------
   const presupuestoDe = (id) => { const p = estado.presupuestos.find((x) => x.id === id); return p ? p.monto : 0; };
-  // Solo cuentan los de categorías de gasto que siguen existiendo.
-  const presupuestosVigentes = () => categoriasDe('gasto').map((c) => ({ categoria: c, tope: presupuestoDe(c.id) })).filter((x) => x.tope > 0);
+  // Solo cuentan los de categorías de gasto que siguen existiendo y están encendidas.
+  const presupuestosVigentes = () => categoriasDe('gasto').filter((c) => !c.apagada).map((c) => ({ categoria: c, tope: presupuestoDe(c.id) })).filter((x) => x.tope > 0);
   function botonPresupuestos(texto, clase) {
     const b = crear('button', { type: 'button', class: clase, id: 'btn-presu-abrir', text: texto });
     b.addEventListener('click', abrirPresupuestos);
@@ -2058,12 +2152,19 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
   // ---------- Gastos del mes por etiqueta o por cuenta ----------
   const LIMITE_DESGLOSE = 6;
-  function verEnHistorial(campo, id) {
-    const mes = estado.mes;
-    const esteMes = mes === mesDe(hoyISO());
-    Object.assign(historial, { texto: '', periodo: esteMes ? 'mes' : 'fechas', tipo: 'gastos', categoria: '', respaldo: 'todos', etiqueta: '', cuenta: '', desde: esteMes ? '' : `${mes}-01`, hasta: esteMes ? '' : `${mes}-${dos(diasDelMes(mes))}`, limite: LIMITE_HISTORIAL });
-    historial[campo] = id;
-    cambiarVista('historial');
+  // Al tocar una etiqueta o una cuenta, la lista de abajo muestra solo esos gastos (y al tocarla otra vez, todos).
+  function elegirMarca(campo, id) {
+    const misma = estado.marca && estado.marca.campo === campo && estado.marca.id === id;
+    estado.marca = misma ? null : { campo, id };
+    estado.categoria = null;
+    estado.pestana = 'todos';
+    pintar();
+    // La lista queda debajo de la tarjeta: se trae a la vista para que se note el cambio.
+    const titulo = $('tit-lista');
+    if (estado.marca && titulo) {
+      const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      titulo.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
+    }
   }
   // Devuelve las piezas de la lista, o null si ningún gasto del mes tiene etiqueta (o cuenta).
   function desglosePor(campo, gastos) {
@@ -2080,13 +2181,15 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const fila = (x, total) => {
       const relleno = crear('span');
       relleno.style.width = `${Math.max(2, Math.round((total / mayor) * 100))}%`;
-      const b = crear('button', { type: 'button', class: 'etq-fila', 'aria-label': `${x ? x.nombre : nombreSin}: ${dinero(total)}. Toca para ver esos gastos` }, [
+      const idFila = x ? x.id : 'ninguna';
+      const activa = !!estado.marca && estado.marca.campo === campo && estado.marca.id === idFila;
+      const b = crear('button', { type: 'button', class: 'etq-fila', 'aria-pressed': String(activa), 'aria-label': `${x ? x.nombre : nombreSin}: ${dinero(total)}. ${activa ? 'Toca para ver todo' : 'Toca para ver solo esos gastos'}` }, [
         esEtiqueta ? puntoEtiqueta(x) : marcaCuenta(x),
         crear('span', { class: 'etq-fila-nombre', text: x ? x.nombre : nombreSin }),
         crear('span', { class: 'etq-fila-monto', text: dinero(total) }),
         crear('span', { class: 'etq-fila-barra', 'aria-hidden': 'true' }, relleno),
       ]);
-      b.addEventListener('click', () => verEnHistorial(campo, x ? x.id : 'ninguna'));
+      b.addEventListener('click', () => elegirMarca(campo, idFila));
       return b;
     };
     const todas = estado.verDesglose || con.length <= LIMITE_DESGLOSE;
@@ -2094,7 +2197,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     if (sin > 0 && todas) filas.push(fila(null, sin));
     const piezas = [
       crear('div', { class: 'tarjeta etq-lista', id: 'desglose-lista' }, filas),
-      crear('p', { class: 'nota', text: `Toca una ${campo} para ver esos gastos.` }),
+      crear('p', { class: 'nota', text: `Toca una ${campo} para ver solo esos gastos.` }),
     ];
     if (con.length > LIMITE_DESGLOSE) {
       const ver = crear('button', { type: 'button', class: 'boton-texto presu-invita', id: 'btn-desglose-todas', 'aria-expanded': String(estado.verDesglose), text: estado.verDesglose ? 'Ver menos' : `Ver las ${con.length} ${esEtiqueta ? 'etiquetas' : 'cuentas'}` });
@@ -2104,200 +2207,82 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     return piezas;
   }
 
-  // ---------- Vista: historial (buscar y filtrar todo lo anotado) ----------
-  const LIMITE_HISTORIAL = 150;
-  const historial = { texto: '', periodo: 'todo', tipo: 'todos', categoria: '', respaldo: 'todos', etiqueta: '', cuenta: '', desde: '', hasta: '', limite: LIMITE_HISTORIAL, controles: null, resultados: null, campos: null };
-  const PERIODOS = [['todo', 'Todas las fechas'], ['mes', 'Este mes'], ['mes-pasado', 'El mes pasado'], ['anio', 'Este año'], ['anio-pasado', 'El año pasado'], ['fechas', 'Entre dos fechas']];
-  const TIPOS_HISTORIAL = [['todos', 'Gastos e ingresos'], ['gastos', 'Solo gastos'], ['ingresos', 'Solo ingresos']];
-  const RESPALDOS = [['todos', 'Todos'], ['con', 'Con respaldo'], ['sin', 'Sin respaldo']];
-  function rangoDelPeriodo() {
-    const mes = mesDe(hoyISO());
-    const anio = Number(mes.slice(0, 4));
-    switch (historial.periodo) {
-      case 'mes': return [`${mes}-01`, `${mes}-31`];
-      case 'mes-pasado': { const m = moverMes(mes, -1); return [`${m}-01`, `${m}-31`]; }
-      case 'anio': return [`${anio}-01-01`, `${anio}-12-31`];
-      case 'anio-pasado': return [`${anio - 1}-01-01`, `${anio - 1}-12-31`];
-      case 'fechas': return [historial.desde || '0000-01-01', historial.hasta || '9999-12-31'];
-      default: return null;
+  // ---------- Reporte para descargar (en «Más») ----------
+  const reporte = { periodo: 'mes', desde: '', hasta: '' };
+  const mesConAnio = (mes) => `${mayuscula(nombreDelMes(mes))} de ${mes.slice(0, 4)}`;
+  const fechaCorta = (fechaISO) => fechaISO.split('-').reverse().join('/');
+  function periodosDelReporte() {
+    const esteMes = mesDe(hoyISO());
+    const pasado = moverMes(esteMes, -1);
+    const anio = Number(esteMes.slice(0, 4));
+    const lista = [
+      ['mes', `Este mes (${nombreDelMes(esteMes)})`],
+      ['mes-pasado', `El mes pasado (${nombreDelMes(pasado)})`],
+      ['anio', `Este año (${anio})`],
+      ['anio-pasado', `El año pasado (${anio - 1})`],
+      ['todo', 'Todo lo anotado'],
+      ['fechas', 'Entre dos fechas'],
+    ];
+    // Si está mirando otro mes, ese va de primero.
+    if (estado.mes !== esteMes && estado.mes !== pasado) lista.unshift(['mes-visto', mesConAnio(estado.mes)]);
+    return lista;
+  }
+  // Devuelve [desde, hasta, descripción para el encabezado del archivo].
+  function rangoDelReporte() {
+    const esteMes = mesDe(hoyISO());
+    const anio = Number(esteMes.slice(0, 4));
+    const todoElMes = (mes) => [`${mes}-01`, `${mes}-31`, mesConAnio(mes)];
+    switch (reporte.periodo) {
+      case 'mes': return todoElMes(esteMes);
+      case 'mes-pasado': return todoElMes(moverMes(esteMes, -1));
+      case 'mes-visto': return todoElMes(estado.mes);
+      case 'anio': return [`${anio}-01-01`, `${anio}-12-31`, `Año ${anio}`];
+      case 'anio-pasado': return [`${anio - 1}-01-01`, `${anio - 1}-12-31`, `Año ${anio - 1}`];
+      case 'fechas': {
+        const { desde, hasta } = reporte;
+        const texto = desde && hasta ? `Del ${fechaCorta(desde)} al ${fechaCorta(hasta)}`
+          : (desde ? `Desde el ${fechaCorta(desde)}` : (hasta ? `Hasta el ${fechaCorta(hasta)}` : 'Todo lo anotado'));
+        return [desde || '0000-01-01', hasta || '9999-12-31', texto];
+      }
+      default: return ['0000-01-01', '9999-12-31', 'Todo lo anotado'];
     }
   }
-  const hayFiltrosHistorial = () => !!(historial.texto.trim() || historial.periodo !== 'todo' || historial.tipo !== 'todos' || historial.categoria || historial.respaldo !== 'todos' || historial.etiqueta || historial.cuenta);
-  function filtrarHistorial() {
-    const rango = rangoDelPeriodo();
-    const partes = sinTildes(historial.texto).split(/\s+/).filter(Boolean);
-    return estado.movimientos.filter((m) => {
-      if (rango && (m.fecha < rango[0] || m.fecha > rango[1])) return false;
-      if (historial.tipo === 'gastos' && m.tipo !== 'gasto') return false;
-      if (historial.tipo === 'ingresos' && m.tipo !== 'ingreso') return false;
-      if (historial.categoria && categoriaDe(m).id !== historial.categoria) return false;
-      if (historial.respaldo === 'con' && !tieneRespaldo(m)) return false;
-      if (historial.respaldo === 'sin' && tieneRespaldo(m)) return false;
-      if (historial.etiqueta === 'ninguna' ? !!etiquetaDe(m) : (historial.etiqueta && m.etiqueta !== historial.etiqueta)) return false;
-      if (historial.cuenta === 'ninguna' ? !!cuentaDe(m) : (historial.cuenta && m.cuenta !== historial.cuenta)) return false;
-      if (partes.length === 0) return true;
-      // Se busca en el nombre, la categoría y el valor (con o sin puntos).
-      const texto = sinTildes(`${m.concepto || ''} ${categoriaDe(m).nombre} ${m.tipo} ${etiquetaDe(m) ? etiquetaDe(m).nombre : ''} ${cuentaDe(m) ? cuentaDe(m).nombre : ''}`);
-      const valor = String(m.monto);
-      return partes.every((p) => texto.includes(p) || (/\d/.test(p) && valor.includes(p.replace(/\D/g, ''))));
-    }).sort(porFechaReciente);
+  function movimientosDelReporte() {
+    const [desde, hasta] = rangoDelReporte();
+    return estado.movimientos.filter((m) => m.fecha >= desde && m.fecha <= hasta).sort(porFechaReciente);
   }
-  function descripcionHistorial() {
-    const partes = [PERIODOS.find((p) => p[0] === historial.periodo)[1]];
-    if (historial.periodo === 'fechas') partes[0] = `Del ${historial.desde || 'comienzo'} al ${historial.hasta || 'final'}`;
-    if (historial.tipo !== 'todos') partes.push(TIPOS_HISTORIAL.find((t) => t[0] === historial.tipo)[1]);
-    if (historial.categoria) { const c = buscarCategoria(historial.categoria); if (c) partes.push(`Categoría ${c.nombre}`); }
-    if (historial.respaldo !== 'todos') partes.push(RESPALDOS.find((r) => r[0] === historial.respaldo)[1]);
-    if (historial.etiqueta === 'ninguna') partes.push('Sin etiqueta');
-    else if (buscarEtiqueta(historial.etiqueta)) partes.push(`Etiqueta ${buscarEtiqueta(historial.etiqueta).nombre}`);
-    if (historial.cuenta === 'ninguna') partes.push('Sin cuenta');
-    else if (buscarCuenta(historial.cuenta)) partes.push(`Cuenta ${buscarCuenta(historial.cuenta).nombre}`);
-    if (historial.texto.trim()) partes.push(`Búsqueda «${historial.texto.trim()}»`);
-    return partes.join(' · ');
-  }
-  function pintarResultadosHistorial() {
-    const lista = filtrarHistorial();
+  function pintarCuentaReporte() {
+    const lista = movimientosDelReporte();
     const gastos = sumar(lista.filter((m) => m.tipo === 'gasto'));
     const ingresos = sumar(lista.filter((m) => m.tipo === 'ingreso'));
-    const piezas = [];
-    piezas.push(crear('div', { class: 'tarjeta h-resumen', role: 'status' }, [
-      crear('strong', { text: plural(lista.length, 'movimiento', 'movimientos') }),
-      gastos > 0 ? crear('span', { text: `Gastos −${dinero(gastos)}` }) : null,
-      ingresos > 0 ? crear('span', { class: 'ingreso', text: `Ingresos +${dinero(ingresos)}` }) : null,
-    ]));
-    const acciones = [];
-    if (lista.length > 0) {
-      const excel = crear('button', { type: 'button', class: 'boton secundario', id: 'btn-excel' }, [dibujoDeLineas('<path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19.500h14"/>'), 'Pasar a Excel']);
-      excel.addEventListener('click', () => exportarExcel(lista));
-      acciones.push(excel);
-    }
-    if (lista.length > 0) {
-      const pdf = crear('button', { type: 'button', class: 'boton secundario', id: 'btn-pdf' }, [dibujoDeLineas(ICONO_PDF), 'Pasar a PDF']);
-      pdf.addEventListener('click', () => exportarPdf(lista));
-      acciones.push(pdf);
-    }
-    if (hayFiltrosHistorial()) {
-      const quitar = crear('button', { type: 'button', class: 'boton secundario', id: 'btn-quitar-filtros', text: 'Quitar filtros' });
-      quitar.addEventListener('click', () => {
-        Object.assign(historial, { texto: '', periodo: 'todo', tipo: 'todos', categoria: '', respaldo: 'todos', etiqueta: '', cuenta: '', desde: '', hasta: '', limite: LIMITE_HISTORIAL });
-        ponerValoresHistorial();
-        pintarResultadosHistorial();
-      });
-      acciones.push(quitar);
-    }
-    if (acciones.length) piezas.push(crear('div', { class: 'h-acciones' }, acciones));
-
-    const anioDeHoy = hoyISO().slice(0, 4);
-    const dias = [];
-    for (const m of lista.slice(0, historial.limite)) {
-      let dia = dias[dias.length - 1];
-      if (!dia || dia.fecha !== m.fecha) { dia = { fecha: m.fecha, movimientos: [] }; dias.push(dia); }
-      dia.movimientos.push(m);
-    }
-    for (const dia of dias) {
-      piezas.push(crear('div', { class: 'dia' }, [
-        tituloDia(`${mayuscula(fechaLarga(dia.fecha))}${dia.fecha.startsWith(anioDeHoy) ? '' : ` de ${dia.fecha.slice(0, 4)}`}`, dia.movimientos),
-        crear('div', { class: 'tarjeta dia-lista' }, dia.movimientos.map(filaMovimiento)),
-      ]));
-    }
-    if (lista.length > historial.limite) {
-      const mas = crear('button', { type: 'button', class: 'boton secundario', text: `Mostrar más (faltan ${lista.length - historial.limite})` });
-      mas.addEventListener('click', () => { historial.limite += LIMITE_HISTORIAL; pintarResultadosHistorial(); });
-      piezas.push(mas);
-    }
-    if (lista.length === 0) {
-      piezas.push(tarjetaVacia(null, null, hayFiltrosHistorial()
-        ? 'No hay nada anotado que coincida. Prueba con otra palabra o quita algún filtro.'
-        : 'Aún no hay nada anotado. Toca «Agregar» para empezar.'));
-    }
-    historial.resultados.replaceChildren(...piezas.filter(Boolean));
+    const alReves = reporte.periodo === 'fechas' && reporte.desde && reporte.hasta && reporte.desde > reporte.hasta;
+    $('r-cuenta').textContent = alReves ? 'La fecha «Desde» es posterior a la fecha «Hasta».'
+      : (lista.length === 0 ? 'No hay nada anotado en esas fechas.'
+        : [plural(lista.length, 'movimiento', 'movimientos'), gastos > 0 ? `gastos ${dinero(gastos)}` : '', ingresos > 0 ? `ingresos ${dinero(ingresos)}` : ''].filter(Boolean).join(' · '));
+    $('btn-pdf').disabled = lista.length === 0;
+    $('btn-excel').disabled = lista.length === 0;
   }
-  const opcion = (valor, texto) => crear('option', { value: valor, text: texto });
-  function ponerValoresHistorial() {
-    const c = historial.campos;
-    c.buscar.value = historial.texto;
-    c.periodo.value = historial.periodo;
-    c.tipo.value = historial.tipo;
-    c.respaldo.value = historial.respaldo;
-    c.desde.value = historial.desde;
-    c.hasta.value = historial.hasta;
-    c.fechas.hidden = historial.periodo !== 'fechas';
-    // Las categorías pueden haber cambiado desde la última vez.
-    if (historial.categoria && !buscarCategoria(historial.categoria)) historial.categoria = '';
-    c.categoria.replaceChildren(
-      opcion('', 'Todas'),
-      crear('optgroup', { label: 'Gastos' }, categoriasDe('gasto').map((x) => opcion(x.id, `${x.dibujo} ${x.nombre}`))),
-      crear('optgroup', { label: 'Ingresos' }, categoriasDe('ingreso').map((x) => opcion(x.id, `${x.dibujo} ${x.nombre}`))),
-    );
-    c.categoria.value = historial.categoria;
-    // Lo mismo con las etiquetas; el filtro solo aparece si hay alguna.
-    if (historial.etiqueta && historial.etiqueta !== 'ninguna' && !buscarEtiqueta(historial.etiqueta)) historial.etiqueta = '';
-    c.etiqueta.replaceChildren(opcion('', 'Todas'), ...etiquetasEnOrden().map((e) => opcion(e.id, e.nombre)), opcion('ninguna', 'Sin etiqueta'));
-    c.etiqueta.value = historial.etiqueta;
-    if (historial.cuenta && historial.cuenta !== 'ninguna' && !buscarCuenta(historial.cuenta)) historial.cuenta = '';
-    c.cuenta.replaceChildren(opcion('', 'Todas'), ...cuentasEnOrden().map((x) => opcion(x.id, `${dibujoDeCuenta(x)} ${x.nombre}`)), opcion('ninguna', 'Sin cuenta'));
-    c.cuenta.value = historial.cuenta;
-    const hayEtiquetas = estado.etiquetas.length > 0;
-    const hayCuentas = estado.cuentas.length > 0;
-    c.filtroEtiqueta.hidden = !hayEtiquetas;
-    c.filtroCuenta.hidden = !hayCuentas;
-    c.filtroEtiqueta.classList.toggle('ancho', !hayCuentas);
-    c.filtroCuenta.classList.toggle('ancho', !hayEtiquetas);
+  // Al abrir «Más» se propone el mes que se está mirando.
+  function pintarReporte() {
+    const esteMes = mesDe(hoyISO());
+    reporte.periodo = estado.mes === esteMes ? 'mes' : (estado.mes === moverMes(esteMes, -1) ? 'mes-pasado' : 'mes-visto');
+    reporte.desde = $('r-desde').value;
+    reporte.hasta = $('r-hasta').value;
+    $('r-periodo').replaceChildren(...periodosDelReporte().map(([valor, texto]) => crear('option', { value: valor, text: texto })));
+    $('r-periodo').value = reporte.periodo;
+    $('r-fechas').hidden = true;
+    pintarCuentaReporte();
   }
-  function vistaHistorial() {
-    if (!historial.controles) {
-      const filtro = (id, rotulo, control) => crear('div', { class: 'filtro' }, [crear('label', { for: id, text: rotulo }), control]);
-      const lista = (id, opciones) => crear('select', { class: 'entrada selector', id }, opciones.map(([v, t]) => opcion(v, t)));
-      const c = {
-        buscar: crear('input', { id: 'h-buscar', type: 'search', placeholder: 'Buscar: farmacia, 185.400…', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Buscar en todo lo anotado' }),
-        periodo: lista('h-periodo', PERIODOS),
-        tipo: lista('h-tipo', TIPOS_HISTORIAL),
-        categoria: crear('select', { class: 'entrada selector', id: 'h-categoria' }),
-        respaldo: lista('h-respaldo', RESPALDOS),
-        etiqueta: crear('select', { class: 'entrada selector', id: 'h-etiqueta' }),
-        cuenta: crear('select', { class: 'entrada selector', id: 'h-cuenta' }),
-        desde: crear('input', { class: 'entrada', id: 'h-desde', type: 'date' }),
-        hasta: crear('input', { class: 'entrada', id: 'h-hasta', type: 'date' }),
-      };
-      c.fechas = crear('div', { class: 'filtros', hidden: true }, [filtro('h-desde', 'Desde', c.desde), filtro('h-hasta', 'Hasta', c.hasta)]);
-      const alCambiar = (campo, clave) => campo.addEventListener(campo === c.buscar ? 'input' : 'change', () => {
-        historial[clave] = campo.value;
-        historial.limite = LIMITE_HISTORIAL;
-        c.fechas.hidden = historial.periodo !== 'fechas';
-        pintarResultadosHistorial();
-      });
-      alCambiar(c.buscar, 'texto');
-      alCambiar(c.periodo, 'periodo');
-      alCambiar(c.tipo, 'tipo');
-      alCambiar(c.categoria, 'categoria');
-      alCambiar(c.respaldo, 'respaldo');
-      alCambiar(c.etiqueta, 'etiqueta');
-      c.filtroEtiqueta = filtro('h-etiqueta', 'Etiqueta', c.etiqueta);
-      alCambiar(c.cuenta, 'cuenta');
-      c.filtroCuenta = filtro('h-cuenta', 'Cuenta', c.cuenta);
-      alCambiar(c.desde, 'desde');
-      alCambiar(c.hasta, 'hasta');
-      c.buscar.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); c.buscar.blur(); } });
-      historial.campos = c;
-      historial.controles = crear('section', { class: 'seccion', 'aria-labelledby': 'tit-historial' }, [
-        crear('div', { class: 'seccion-cabecera' }, crear('h2', { id: 'tit-historial', text: 'Buscar en todo lo anotado' })),
-        crear('div', { class: 'buscador' }, [dibujoDeLineas('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'), c.buscar]),
-        crear('div', { class: 'filtros' }, [
-          filtro('h-periodo', 'Fechas', c.periodo),
-          filtro('h-tipo', 'Qué ver', c.tipo),
-          filtro('h-categoria', 'Categoría', c.categoria),
-          filtro('h-respaldo', 'Respaldo de pago', c.respaldo),
-          c.filtroEtiqueta,
-          c.filtroCuenta,
-        ]),
-        c.fechas,
-      ]);
-      historial.resultados = crear('div', { class: 'seccion', id: 'h-resultados' });
-    }
-    ponerValoresHistorial();
-    pintarResultadosHistorial();
-    return [historial.controles, historial.resultados];
+  $('r-periodo').addEventListener('change', () => {
+    reporte.periodo = $('r-periodo').value;
+    $('r-fechas').hidden = reporte.periodo !== 'fechas';
+    pintarCuentaReporte();
+  });
+  for (const [id, clave] of [['r-desde', 'desde'], ['r-hasta', 'hasta']]) {
+    $(id).addEventListener('change', () => { reporte[clave] = $(id).value; pintarCuentaReporte(); });
   }
+  $('btn-pdf').addEventListener('click', () => exportarPdf(movimientosDelReporte(), rangoDelReporte()[2]));
+  $('btn-excel').addEventListener('click', () => exportarExcel(movimientosDelReporte(), rangoDelReporte()[2]));
 
   // ---------- Pasar a Excel ----------
   // Arma un archivo .xlsx de verdad (un zip con hojas en XML), sin programas externos.
@@ -2397,10 +2382,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       { nombre: 'xl/worksheets/sheet2.xml', texto: hojaXml(movimientos, [12, 10, 20, 24, 22, 36, 14, 10]) },
     ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }
-  async function exportarExcel(lista) {
+  async function exportarExcel(lista, descripcion) {
     let archivo;
     try {
-      archivo = new File([crearExcel(lista, descripcionHistorial())], `mis-gastos-${hoyISO()}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      archivo = new File([crearExcel(lista, descripcion)], `mis-gastos-${hoyISO()}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     } catch (e) {
       avisar('No se pudo preparar el archivo de Excel. Inténtalo de nuevo.');
       return;
@@ -2629,10 +2614,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     // Todo el archivo usa letras de un solo byte, así que cada letra es un byte.
     return new Blob([Uint8Array.from(salida, (c) => c.charCodeAt(0))], { type: 'application/pdf' });
   }
-  async function exportarPdf(lista) {
+  async function exportarPdf(lista, descripcion) {
     let archivo;
     try {
-      archivo = new File([crearPdf(lista, descripcionHistorial())], `mis-gastos-${hoyISO()}.pdf`, { type: 'application/pdf' });
+      archivo = new File([crearPdf(lista, descripcion)], `mis-gastos-${hoyISO()}.pdf`, { type: 'application/pdf' });
     } catch (e) {
       avisar('No se pudo preparar el PDF. Inténtalo de nuevo.');
       return;
@@ -2672,30 +2657,26 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   function pintar() {
     const [anio] = estado.mes.split('-').map(Number);
     $('mes-titulo').replaceChildren(mayuscula(nombreDelMes(estado.mes)), crear('small', { text: String(anio) }));
-    // El historial busca en todas las fechas, así que ahí no se elige mes.
-    const enHistorial = estado.vista === 'historial';
-    $('nav-mes').hidden = enHistorial;
-    $('mes-hoy').hidden = enHistorial || estado.mes === mesDe(hoyISO());
-    for (const vista of ['resumen', 'historial', 'calendario']) $(`nav-${vista}`).setAttribute('aria-current', estado.vista === vista ? 'page' : 'false');
+    $('mes-hoy').hidden = estado.mes === mesDe(hoyISO());
+    for (const vista of ['resumen', 'calendario']) $(`nav-${vista}`).setAttribute('aria-current', estado.vista === vista ? 'page' : 'false');
     const delMes = estado.movimientos.filter((m) => mesDe(m.fecha) === estado.mes).sort(porFechaReciente);
-    const partes = enHistorial ? vistaHistorial() : (estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes));
+    const partes = estado.vista === 'calendario' ? vistaCalendario(delMes) : vistaResumen(delMes);
     $('contenido').replaceChildren(...partes.filter(Boolean));
     pintarAvisoCopia();
   }
 
-  const cambiarMes = (mes) => { estado.mes = mes; estado.categoria = null; estado.pestana = 'todos'; estado.verDesglose = false; pintar(); };
+  const cambiarMes = (mes) => { estado.mes = mes; estado.categoria = null; estado.marca = null; estado.pestana = 'todos'; estado.verDesglose = false; pintar(); };
   $('mes-ant').addEventListener('click', () => cambiarMes(moverMes(estado.mes, -1)));
   $('mes-sig').addEventListener('click', () => cambiarMes(moverMes(estado.mes, 1)));
   $('mes-hoy').addEventListener('click', () => { estado.dia = hoyISO(); cambiarMes(mesDe(hoyISO())); });
   const cambiarVista = (vista) => { estado.vista = vista; pintar(); window.scrollTo(0, 0); };
   $('nav-resumen').addEventListener('click', () => cambiarVista('resumen'));
   $('nav-calendario').addEventListener('click', () => cambiarVista('calendario'));
-  $('nav-historial').addEventListener('click', () => cambiarVista('historial'));
 
   // ---------- Formulario de gasto o ingreso ----------
   const chips = $('f-chips');
   function pintarChips(tipo, elegida) {
-    const lista = categoriasDe(tipo);
+    const lista = categoriasParaElegir(tipo, elegida);
     const marcada = lista.some((c) => c.id === elegida) ? elegida : lista[0].id;
     const piezas = lista.map((c) => crear('label', { class: 'chip' }, [
       crear('input', { type: 'radio', name: 'categoria', value: c.id, id: `f-cat-${c.id}`, class: 'vh', checked: c.id === marcada }),
@@ -2705,7 +2686,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       crear('span', { class: 'ico chico', 'aria-hidden': 'true' }, dibujoDeLineas(ICONO_MAS)),
       'Nueva',
     ]);
-    nueva.addEventListener('click', abrirNuevaCategoria);
+    nueva.addEventListener('click', () => abrirCategoria(null, 'formulario', formulario.tipo));
     chips.replaceChildren(...piezas, nueva);
   }
   const categoriaElegida = () => { const r = chips.querySelector('input:checked'); return r ? r.value : ID_OTROS[formulario.tipo]; };
@@ -2868,7 +2849,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('f-monto').value = base.monto > 0 ? miles(base.monto) : '';
     $('f-concepto').value = base.concepto || '';
     const hoy = hoyISO();
-    const fechaNueva = estado.vista === 'calendario' && mesDe(estado.dia) === estado.mes ? estado.dia : (estado.vista === 'historial' || estado.mes === mesDe(hoy) ? hoy : `${estado.mes}-01`);
+    const fechaNueva = estado.vista === 'calendario' && mesDe(estado.dia) === estado.mes ? estado.dia : (estado.mes === mesDe(hoy) ? hoy : `${estado.mes}-01`);
     $('f-fecha').value = base.fecha || fechaNueva;
     $('f-fijo').checked = false;
     ponerTipo(base.tipo === 'ingreso' ? 'ingreso' : 'gasto', mov ? categoriaDe(mov).id : base.categoria || null);
@@ -3127,6 +3108,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       estado.mes = mesDe(mov.fecha);
       estado.dia = mov.fecha;
       estado.categoria = null;
+      estado.marca = null;
       estado.pestana = 'todos';
       cerrarMovimiento();
       pintar();
@@ -3426,83 +3408,149 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('cat-ayuda').textContent = '';
     $('cat-ayuda').classList.remove('error');
   });
-  function abrirNuevaCategoria() {
-    $('cat-titulo').textContent = formulario.tipo === 'ingreso' ? 'Nueva categoría de ingresos' : 'Nueva categoría de gastos';
-    $('cat-nombre').value = '';
+  const categoriaEnEdicion = { id: null, tipo: 'gasto', desde: 'formulario' };
+  // «desde» dice quién la abrió: el formulario de un movimiento o la lista de categorías de «Más».
+  function abrirCategoria(c, desde, tipo) {
+    Object.assign(categoriaEnEdicion, { id: c ? c.id : null, tipo: c ? c.tipo : tipo, desde });
+    const deIngresos = categoriaEnEdicion.tipo === 'ingreso';
+    $('cat-titulo').textContent = c ? 'Cambiar categoría' : (deIngresos ? 'Nueva categoría de ingresos' : 'Nueva categoría de gastos');
+    $('cat-guardar-texto').textContent = c ? 'Guardar cambios' : 'Crear categoría';
+    $('cat-eliminar').hidden = !c || esFija(c.id);
+    $('cat-nombre').value = c ? c.nombre : '';
     $('cat-ayuda').textContent = '';
     $('cat-ayuda').classList.remove('error');
-    const propias = estado.categoriasPropias.filter((c) => c.tipo === formulario.tipo).length;
-    Object.assign(selector, { grupo: 'sugeridos', elegido: DIBUJOS[0], tono: formulario.tipo === 'ingreso' ? 'ingreso' : TONOS_PROPIOS[propias % TONOS_PROPIOS.length] });
+    const propias = estado.categoriasPropias.filter((x) => x.tipo === categoriaEnEdicion.tipo).length;
+    Object.assign(selector, { grupo: 'sugeridos', elegido: c ? c.dibujo : DIBUJOS[0], tono: c ? c.tono : (deIngresos ? 'ingreso' : TONOS_PROPIOS[propias % TONOS_PROPIOS.length]) });
     $('emoji-buscar').value = '';
     $('emoji-grupos').scrollLeft = 0;
     pintarVistaCategoria();
     pintarEmojis();
     cargarEmojis().then(pintarEmojis);
-    $('hoja-mov').inert = true;
+    $(desde === 'formulario' ? 'hoja-mov' : 'hoja-categorias').inert = true;
     $('velo-cat').hidden = false;
     $('velo-cat').scrollTop = 0;
-    $('cat-nombre').focus();
+    // Al cambiar una que ya existe no se abre el teclado de una vez: puede que solo quiera otro emoji.
+    (c ? $('cat-cancelar') : $('cat-nombre')).focus();
   }
-  function cerrarNuevaCategoria() {
+  function cerrarCategoria() {
     $('velo-cat').hidden = true;
-    $('hoja-mov').inert = false;
-    const boton = $('btn-cat-nueva');
-    if (boton) boton.focus();
+    if (categoriaEnEdicion.desde === 'formulario') {
+      $('hoja-mov').inert = false;
+      const boton = $('btn-cat-nueva');
+      if (boton) boton.focus();
+    } else {
+      $('hoja-categorias').inert = false;
+      pintarListaCategorias();
+      $('cats-titulo').focus();
+    }
   }
-  $('cat-cancelar').addEventListener('click', cerrarNuevaCategoria);
+  async function guardarCategoria(registro) {
+    await transaccion(['categorias'], 'readwrite', (t) => { t.objectStore('categorias').put(registro); });
+    if (esFija(registro.id)) { estado.cambiosFijas[registro.id] = registro; return; }
+    const i = estado.categoriasPropias.findIndex((c) => c.id === registro.id);
+    if (i >= 0) estado.categoriasPropias[i] = registro; else estado.categoriasPropias.push(registro);
+  }
+  $('cat-cancelar').addEventListener('click', cerrarCategoria);
   $('form-cat').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const ayuda = $('cat-ayuda');
     const nombre = nombreLimpio($('cat-nombre').value);
     const error = (texto) => { ayuda.classList.add('error'); ayuda.textContent = texto; $('velo-cat').scrollTop = 0; $('cat-nombre').focus(); };
     if (!nombre) { error('Escribe un nombre para la categoría.'); return; }
-    const tipo = formulario.tipo;
-    if (categoriasDe(tipo).some((c) => c.nombre.toLocaleLowerCase('es') === nombre.toLocaleLowerCase('es'))) { error('Ya tienes una categoría con ese nombre.'); return; }
-    const categoria = {
-      id: nuevoId(),
-      tipo,
-      nombre,
-      dibujo: selector.elegido || DIBUJOS[0],
-      tono: selector.tono,
-      creado: Date.now(),
-    };
+    const { id, tipo, desde } = categoriaEnEdicion;
+    if (categoriasDe(tipo).some((c) => c.id !== id && c.nombre.toLocaleLowerCase('es') === nombre.toLocaleLowerCase('es'))) { error('Ya tienes una categoría con ese nombre.'); return; }
+    const dibujo = selector.elegido || DIBUJOS[0];
+    let registro;
+    if (!id) registro = { id: nuevoId(), tipo, nombre, dibujo, tono: selector.tono, creado: Date.now() };
+    else if (esFija(id)) registro = { id, base: true, nombre, dibujo, apagada: !!(estado.cambiosFijas[id] && estado.cambiosFijas[id].apagada) };
+    else registro = { ...estado.categoriasPropias.find((c) => c.id === id), nombre, dibujo };
     try {
-      await transaccion(['categorias'], 'readwrite', (t) => { t.objectStore('categorias').put(categoria); });
-      estado.categoriasPropias.push(categoria);
-      pintarChips(tipo, categoria.id);
-      cerrarNuevaCategoria();
-      avisar(`Categoría «${nombre}» creada`);
+      await guardarCategoria(registro);
+      if (desde === 'formulario') pintarChips(tipo, registro.id);
+      cerrarCategoria();
+      avisar(id ? 'Cambios guardados' : `Categoría «${nombre}» creada`);
     } catch (e) {
-      error('No se pudo crear la categoría. Inténtalo de nuevo.');
+      error(porQueNoGuardo(e));
+    }
+  });
+  // Solo se eliminan las que ella creó; las que trae la app se apagan.
+  $('cat-eliminar').addEventListener('click', async () => {
+    const c = estado.categoriasPropias.find((x) => x.id === categoriaEnEdicion.id);
+    if (!c) return;
+    const usos = estado.movimientos.filter((m) => m.categoria === c.id).length;
+    const si = await confirmar(`¿Eliminar «${c.nombre}»?`, usos > 0 ? `${plural(usos, 'movimiento anotado', 'movimientos anotados')} con esta categoría pasará${usos === 1 ? '' : 'n'} a «Otros». No se borra ningún gasto ni ingreso.` : 'No hay nada anotado con esta categoría.', 'Eliminar');
+    if (!si) return;
+    try {
+      await transaccion(['categorias', 'presupuestos'], 'readwrite', (t) => { t.objectStore('categorias').delete(c.id); t.objectStore('presupuestos').delete(c.id); });
+      estado.categoriasPropias = estado.categoriasPropias.filter((x) => x.id !== c.id);
+      estado.presupuestos = estado.presupuestos.filter((x) => x.id !== c.id);
+      cerrarCategoria();
+      avisar(`Categoría «${c.nombre}» eliminada`);
+    } catch (e) {
+      avisar('No se pudo eliminar. Inténtalo de nuevo.');
     }
   });
 
+  // ---------- Categorías en «Más»: editar, agregar y apagar ----------
   function pintarMisCategorias() {
-    const lista = estado.categoriasPropias.slice().sort((a, b) => a.creado - b.creado);
-    $('a-cats-vacio').hidden = lista.length > 0;
-    $('a-cats').replaceChildren(...lista.map((c) => {
-      const borrar = crear('button', { type: 'button', class: 'boton-texto', text: 'Eliminar', 'aria-label': `Eliminar la categoría ${c.nombre}` });
-      borrar.addEventListener('click', async () => {
-        const usos = estado.movimientos.filter((m) => m.categoria === c.id).length;
-        const si = await confirmar(`¿Eliminar «${c.nombre}»?`, usos > 0 ? `${plural(usos, 'movimiento anotado', 'movimientos anotados')} con esta categoría pasará${usos === 1 ? '' : 'n'} a «Otros». No se borra ningún gasto ni ingreso.` : 'No hay nada anotado con esta categoría.', 'Eliminar');
-        if (!si) return;
-        try {
-          await transaccion(['categorias', 'presupuestos'], 'readwrite', (t) => { t.objectStore('categorias').delete(c.id); t.objectStore('presupuestos').delete(c.id); });
-          estado.categoriasPropias = estado.categoriasPropias.filter((x) => x.id !== c.id);
-          estado.presupuestos = estado.presupuestos.filter((x) => x.id !== c.id);
-          pintarMisCategorias();
-          pintarMisPresupuestos();
-        } catch (e) {
-          avisar('No se pudo eliminar. Inténtalo de nuevo.');
+    const apagadas = [...categoriasDe('gasto'), ...categoriasDe('ingreso')].filter((c) => c.apagada).length;
+    $('a-cats-texto').textContent = `Cambia el nombre o el emoji de las categorías, agrega nuevas y apaga las que no uses.${apagadas > 0 ? ` Tienes ${plural(apagadas, 'apagada', 'apagadas')}.` : ''}`;
+  }
+  function pintarListaCategorias() {
+    $('cats-grupos').replaceChildren(...['gasto', 'ingreso'].map((tipo) => {
+      const filas = categoriasDe(tipo).map((c) => {
+        const esOtros = c.id === ID_OTROS[tipo];
+        const editar = crear('button', { type: 'button', class: 'boton-texto', text: 'Editar', 'aria-label': `Editar la categoría ${c.nombre}` });
+        editar.addEventListener('click', () => abrirCategoria(c, 'lista'));
+        let interruptor = crear('span');
+        if (!esOtros) {
+          interruptor = crear('input', { type: 'checkbox', role: 'switch', class: 'interruptor', id: `cat-usar-${c.id}`, checked: !c.apagada, 'aria-label': `Usar la categoría ${c.nombre}` });
+          interruptor.addEventListener('change', async () => {
+            const encendida = interruptor.checked;
+            const registro = esFija(c.id)
+              ? { id: c.id, base: true, nombre: c.nombre, dibujo: c.dibujo, apagada: !encendida }
+              : { ...estado.categoriasPropias.find((x) => x.id === c.id), apagada: !encendida };
+            try { await guardarCategoria(registro); } catch (e) { avisar(porQueNoGuardo(e)); }
+            pintarListaCategorias();
+            const nuevo = $(`cat-usar-${c.id}`);
+            if (nuevo) nuevo.focus();
+          });
         }
+        return crear('li', { class: c.apagada ? 'apagada' : null }, [
+          circulo(c),
+          crear('span', null, [
+            crear('strong', { text: c.nombre }),
+            c.apagada ? crear('small', { text: 'Apagada' }) : (esOtros ? crear('small', { text: 'Siempre encendida' }) : null),
+          ]),
+          interruptor,
+          editar,
+        ]);
       });
-      return crear('li', null, [
-        circulo(c),
-        crear('span', null, [crear('strong', { text: c.nombre }), crear('small', { text: c.tipo === 'ingreso' ? 'Ingresos' : 'Gastos' })]),
-        borrar,
+      const agregar = crear('button', { type: 'button', class: 'boton secundario', id: `btn-cat-agregar-${tipo}`, text: tipo === 'ingreso' ? 'Agregar categoría de ingresos' : 'Agregar categoría de gastos' });
+      agregar.addEventListener('click', () => abrirCategoria(null, 'lista', tipo));
+      return crear('section', { class: 'cats-grupo', 'aria-labelledby': `cats-${tipo}` }, [
+        crear('h3', { id: `cats-${tipo}`, text: tipo === 'ingreso' ? 'Categorías de ingresos' : 'Categorías de gastos' }),
+        crear('ul', { class: 'tarjeta cats-lista' }, filas),
+        agregar,
       ]);
     }));
   }
+  function abrirCategorias() {
+    pintarListaCategorias();
+    $('hoja-ajustes').inert = true;
+    $('hoja-categorias').hidden = false;
+    $('hoja-categorias').scrollTop = 0;
+    $('cats-titulo').focus();
+  }
+  function cerrarCategorias() {
+    $('hoja-categorias').hidden = true;
+    $('hoja-ajustes').inert = false;
+    pintarMisCategorias();
+    pintarMisPresupuestos();
+    $('btn-categorias').focus();
+  }
+  $('btn-categorias').addEventListener('click', abrirCategorias);
+  $('cats-cerrar').addEventListener('click', cerrarCategorias);
 
   // ---------- Gastos fijos: lista y formulario (en «Más») ----------
   const fijoEnEdicion = { id: null };
@@ -3537,8 +3585,9 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     $('fijo-monto').value = f && f.monto ? miles(f.monto) : '';
     $('fijo-ayuda').textContent = '';
     $('fijo-ayuda').classList.remove('error');
-    $('fijo-categoria').replaceChildren(...categoriasDe('gasto').map((c) => crear('option', { value: c.id, text: `${c.dibujo} ${c.nombre}` })));
-    $('fijo-categoria').value = f ? categoriaDeFijo(f).id : categoriasDe('gasto')[0].id;
+    const paraElegir = categoriasParaElegir('gasto', f ? categoriaDeFijo(f).id : null);
+    $('fijo-categoria').replaceChildren(...paraElegir.map((c) => crear('option', { value: c.id, text: `${c.dibujo} ${c.nombre}` })));
+    $('fijo-categoria').value = f ? categoriaDeFijo(f).id : paraElegir[0].id;
     $('fijo-dia').value = String(f ? f.dia : Number(hoyISO().slice(8)));
     $('hoja-ajustes').inert = true;
     $('hoja-fijo').hidden = false;
@@ -3793,7 +3842,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   function abrirPresupuestos() {
     const mesPasado = moverMes(mesDe(hoyISO()), -1);
     const gastosPasados = estado.movimientos.filter((m) => m.tipo === 'gasto' && mesDe(m.fecha) === mesPasado);
-    $('presu-campos').replaceChildren(...categoriasDe('gasto').map((c, i) => {
+    $('presu-campos').replaceChildren(...categoriasParaElegir('gasto').map((c, i) => {
       const tope = presupuestoDe(c.id);
       const antes = sumar(gastosPasados.filter((m) => categoriaDe(m).id === c.id));
       const campo = crear('input', { id: `presu-campo-${i}`, type: 'text', inputmode: 'numeric', placeholder: 'Sin tope', enterkeyhint: 'done', 'data-categoria': c.id });
@@ -3843,10 +3892,15 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   $('form-presupuestos').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const nuevos = [];
+    const enPantalla = new Set();
     for (const campo of $('presu-campos').querySelectorAll('input')) {
       const monto = leerMonto(campo.value) || 0;
+      enPantalla.add(campo.dataset.categoria);
       if (monto > 0) nuevos.push({ id: campo.dataset.categoria, monto });
     }
+    const aLaVista = nuevos.length;
+    // El tope de una categoría apagada se guarda por si la vuelve a encender.
+    for (const p of estado.presupuestos) if (!enPantalla.has(p.id) && buscarCategoria(p.id)) nuevos.push(p);
     try {
       await transaccion(['presupuestos'], 'readwrite', (t) => {
         const almacen = t.objectStore('presupuestos');
@@ -3855,7 +3909,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       });
       estado.presupuestos = nuevos;
       cerrarPresupuestos();
-      avisar(nuevos.length > 0 ? 'Presupuestos guardados' : 'Ya no tienes presupuestos');
+      avisar(aLaVista > 0 ? 'Presupuestos guardados' : 'Ya no tienes presupuestos');
     } catch (e) {
       $('presu-ayuda').classList.add('error');
       $('presu-ayuda').textContent = porQueNoGuardo(e);
@@ -3882,6 +3936,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   function abrirMas() {
     $('a-copia-ayuda').textContent = '';
     $('a-copia-ayuda').classList.remove('error');
+    pintarReporte();
     pintarMisFijos();
     pintarMisPresupuestos();
     pintarMisCuentas();
@@ -3924,7 +3979,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       const fotos = await leerTodo('fotos');
       const fotosTexto = [];
       for (const f of fotos) fotosTexto.push({ id: f.id, tipo: f.tipo, nombre: f.nombre || '', b64: await aBase64(f.datos) });
-      const contenido = JSON.stringify({ app: 'mis-gastos', version: 5, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: estado.categoriasPropias, fijos: estado.fijos, presupuestos: estado.presupuestos, etiquetas: estado.etiquetas, cuentas: estado.cuentas, fotos: fotosTexto });
+      const contenido = JSON.stringify({ app: 'mis-gastos', version: 5, exportado: new Date().toISOString(), movimientos: estado.movimientos, categorias: [...estado.categoriasPropias, ...Object.values(estado.cambiosFijas)], fijos: estado.fijos, presupuestos: estado.presupuestos, etiquetas: estado.etiquetas, cuentas: estado.cuentas, fotos: fotosTexto });
       const archivo = new File([contenido], `mis-gastos-copia-${hoyISO()}.json`, { type: 'application/json' });
       let cancelado = false;
       let compartido = false;
@@ -3963,16 +4018,25 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       }
       const categorias = [];
       for (const c of Array.isArray(datos.categorias) ? datos.categorias : []) {
-        if (!c || typeof c.id !== 'string' || typeof c.nombre !== 'string' || !nombreLimpio(c.nombre)) continue;
-        if (CATEGORIAS_FIJAS.some((f) => f.id === c.id)) continue;
+        if (!c || typeof c.id !== 'string') continue;
+        const nombre = typeof c.nombre === 'string' ? nombreLimpio(c.nombre).slice(0, 24) : '';
+        const dibujoValido = typeof c.dibujo === 'string' && c.dibujo.length > 0 && c.dibujo.length <= 32;
+        // Una con el id de las que trae la app es un cambio hecho a esa (nombre, emoji o apagada).
+        const fija = CATEGORIAS_FIJAS.find((f) => f.id === c.id);
+        if (fija) {
+          categorias.push({ id: c.id, base: true, nombre: nombre || fija.nombre, dibujo: dibujoValido ? c.dibujo : fija.dibujo, apagada: c.apagada === true });
+          continue;
+        }
+        if (!nombre) continue;
         const tipo = c.tipo === 'ingreso' ? 'ingreso' : 'gasto';
         categorias.push({
           id: c.id,
           tipo,
-          nombre: nombreLimpio(c.nombre).slice(0, 24),
-          dibujo: typeof c.dibujo === 'string' && c.dibujo.length <= 32 ? c.dibujo : DIBUJOS[0],
+          nombre,
+          dibujo: dibujoValido ? c.dibujo : DIBUJOS[0],
           tono: tipo === 'ingreso' ? 'ingreso' : (/^[1-7]$/.test(String(c.tono)) ? String(c.tono) : '1'),
           creado: Number(c.creado) || Date.now(),
+          apagada: c.apagada === true,
         });
       }
       // Etiquetas: si ya existe una con el mismo nombre, se usa esa y no se duplica.
@@ -4047,7 +4111,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         for (const m of movimientos) t.objectStore('movimientos').put(m);
       });
       estado.movimientos = await leerTodo('movimientos');
-      estado.categoriasPropias = await leerTodo('categorias');
+      ponerCategoriasGuardadas(await leerTodo('categorias'));
       estado.fijos = await leerTodo('fijos');
       estado.presupuestos = await leerTodo('presupuestos');
       estado.etiquetas = await leerTodo('etiquetas');
@@ -4055,6 +4119,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       // Lo recuperado ya está en un archivo, así que cuenta como copia reciente.
       ponerMarca(CLAVE_COPIA, Date.now());
       pintarUltimaCopia();
+      pintarReporte();
       pintarMisFijos();
       pintarMisPresupuestos();
       pintarMisCuentas();
@@ -4087,7 +4152,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
     if (!$('confirmar').hidden) cerrarConfirmar(false);
-    else if (!$('velo-cat').hidden) cerrarNuevaCategoria();
+    else if (!$('velo-cat').hidden) cerrarCategoria();
+    else if (!$('hoja-categorias').hidden) cerrarCategorias();
     else if (!$('hoja-etiqueta').hidden) cerrarEtiqueta();
     else if (!$('hoja-cuenta').hidden) cerrarCuenta();
     else if (!$('hoja-fijo').hidden) cerrarFijo();
@@ -4107,7 +4173,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       $('aviso-bloqueo').hidden = true;
       $('btn-agregar').disabled = false;
       estado.movimientos = await leerTodo('movimientos');
-      estado.categoriasPropias = await leerTodo('categorias');
+      ponerCategoriasGuardadas(await leerTodo('categorias'));
       estado.fijos = await leerTodo('fijos');
       estado.presupuestos = await leerTodo('presupuestos');
       estado.etiquetas = await leerTodo('etiquetas');
