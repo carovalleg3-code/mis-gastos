@@ -615,7 +615,8 @@ svg.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: r
 .presu-caja input::placeholder { color: var(--tinta-suave); opacity: .6; font-weight: 600; }
 .presu-total { font-weight: 800; padding: 0 4px; margin-top: -8px; }
 .presu-total:empty { display: none; }
-#presu-ayuda:empty { display: none; }
+#presu-ayuda:empty, #a-espacio:empty { display: none; }
+#btn-agregar:disabled { opacity: .45; }
 .presu-pie { position: sticky; bottom: 0; margin: 0 -18px calc(-30px - env(safe-area-inset-bottom)); padding: 12px 18px max(14px, env(safe-area-inset-bottom)); background: var(--panel); box-shadow: 0 -1px 0 var(--linea); }
 
 .campo { display: flex; flex-direction: column; gap: 10px; }
@@ -963,6 +964,10 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <p><strong>No se pueden guardar los datos en este navegador.</strong> Abre la página en Safari, fuera del modo de navegación privada.</p>
     </div>
 
+    <div class="aviso error" id="aviso-bloqueo" role="alert" hidden>
+      <p><strong>Mis gastos está abierta en otra pestaña.</strong> Cierra las demás pestañas de Mis gastos en Safari y esta seguirá sola. Tus datos no se han perdido.</p>
+    </div>
+
     <div class="aviso" id="aviso-instalar" hidden>
       <p><strong>Ponla en tu pantalla de inicio.</strong> En Safari toca el botón Compartir y elige «Agregar a inicio». Así se abre como una app y tus datos quedan guardados en el teléfono.</p>
       <button type="button" class="boton-texto" id="btn-aviso-ok">Entendido</button>
@@ -1159,6 +1164,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       <label class="boton secundario" for="a-importar" style="cursor:pointer">Recuperar una copia</label>
       <p class="ayuda" id="a-copia-ayuda" aria-live="polite"></p>
       <p class="ayuda" id="a-copia-ultima"></p>
+      <p class="ayuda" id="a-espacio"></p>
     </div>
 
     <p class="nota">Todos los valores están en pesos colombianos.</p>
@@ -1356,6 +1362,8 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
         ok(pedido.result);
       };
       pedido.onerror = () => mal(pedido.error);
+      // Otra pestaña con una versión anterior tiene los datos ocupados: se avisa y se espera a que la cierren.
+      pedido.onblocked = () => { $('aviso-bloqueo').hidden = false; };
     });
   }
   // Ejecuta varias operaciones en una sola transacción; termina cuando todo quedó escrito.
@@ -1375,6 +1383,13 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
   const leerUno = (almacen, id) => transaccion([almacen], 'readonly', (t) => pedir(t.objectStore(almacen).get(id))).then((p) => p);
 
   const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+
+  // Solo se habla de falta de espacio cuando el teléfono lo dice; cualquier otro fallo se explica aparte.
+  const porQueNoGuardo = (e) => {
+    if (e && e.name === 'QuotaExceededError') return 'No se pudo guardar: el teléfono no tiene espacio libre. Borra fotos o videos que no necesites e inténtalo de nuevo.';
+    if (!bd) return 'No se pudo guardar: la app todavía no ha abierto tus datos. Cierra las otras pestañas de Mis gastos y vuelve a abrirla.';
+    return 'No se pudo guardar. Cierra la app, vuelve a abrirla e inténtalo de nuevo.';
+  };
 
   // ---------- Estado ----------
   const estado = {
@@ -2766,7 +2781,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     } catch (e) {
       formulario.guardando = false;
       $('btn-guardar').disabled = false;
-      ayudaMonto('No se pudo guardar. Puede que el teléfono no tenga espacio; inténtalo de nuevo.');
+      ayudaMonto(porQueNoGuardo(e));
       $('hoja-mov').scrollTop = 0;
     }
   });
@@ -3202,7 +3217,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       estado.fijos = estado.fijos.filter((f) => f.id !== fijo.id).concat(fijo);
       cerrarFijo();
     } catch (e) {
-      error('No se pudo guardar. Inténtalo de nuevo.');
+      error(porQueNoGuardo(e));
     }
   });
   $('fijo-eliminar').addEventListener('click', async () => {
@@ -3306,7 +3321,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
       avisar(nuevos.length > 0 ? 'Presupuestos guardados' : 'Ya no tienes presupuestos');
     } catch (e) {
       $('presu-ayuda').classList.add('error');
-      $('presu-ayuda').textContent = 'No se pudo guardar. Inténtalo de nuevo.';
+      $('presu-ayuda').textContent = porQueNoGuardo(e);
     }
   });
 
@@ -3315,6 +3330,18 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     const ultima = leerMarca(CLAVE_COPIA);
     $('a-copia-ultima').textContent = ultima ? `Última copia guardada: ${fechaCompleta(fechaDeMarca(ultima)).toLowerCase()}.` : 'Aún no has guardado ninguna copia desde este teléfono.';
   }
+  // Cuánto ocupa la app en el teléfono, para saber si el problema de espacio es de aquí o de otra cosa.
+  async function pintarEspacio() {
+    const lugar = $('a-espacio');
+    lugar.textContent = '';
+    if (!navigator.storage || !navigator.storage.estimate) return;
+    try {
+      const { usage } = await navigator.storage.estimate();
+      if (typeof usage !== 'number') return;
+      const megas = usage / (1024 * 1024);
+      lugar.textContent = `Mis gastos ocupa ${megas < 1 ? 'menos de 1 MB' : `${megas.toFixed(megas < 10 ? 1 : 0).replace('.', ',')} MB`} en este teléfono.`;
+    } catch (e) { /* el navegador no lo dice */ }
+  }
   function abrirMas() {
     $('a-copia-ayuda').textContent = '';
     $('a-copia-ayuda').classList.remove('error');
@@ -3322,6 +3349,7 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
     pintarMisPresupuestos();
     pintarMisCategorias();
     pintarUltimaCopia();
+    pintarEspacio();
     abrirHoja($('hoja-ajustes'));
   }
   $('nav-ajustes').addEventListener('click', abrirMas);
@@ -3494,9 +3522,12 @@ button.chip-caja.nueva svg { width: 18px; height: 18px; stroke-width: 2.8; }
 
   // ---------- Arranque ----------
   pintar();
+  $('btn-agregar').disabled = true;
   abrirBD()
     .then(async (base) => {
       bd = base;
+      $('aviso-bloqueo').hidden = true;
+      $('btn-agregar').disabled = false;
       estado.movimientos = await leerTodo('movimientos');
       estado.categoriasPropias = await leerTodo('categorias');
       estado.fijos = await leerTodo('fijos');
