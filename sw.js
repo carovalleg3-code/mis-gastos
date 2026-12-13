@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para que abra sin internet.
 // Con conexión siempre se usa la versión más nueva; sin conexión, la guardada.
-const CACHE = 'mis-gastos-v7';
+const CACHE = 'mis-gastos-v8';
 const ARCHIVOS = [
   './',
   'index.html',
